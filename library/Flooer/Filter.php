@@ -53,7 +53,7 @@ class Flooer_Filter
      * @param   array $config
      * @return  void
      */
-    public function __construct(array $config = null)
+    public function __construct(?array $config = null)
     {
         if ($config) {
             $this->_config = $config + $this->_config;
@@ -115,7 +115,8 @@ class Flooer_Filter
      */
     public function convertEncoding(&$value, $key = null)
     {
-        $value = mb_convert_encoding($value, $this->_config['encoding'], mb_detect_order());
+        // (string): PHP 7.4 turned null into '' here as well; passing null is deprecated as of 8.1
+        $value = mb_convert_encoding((string)$value, $this->_config['encoding'], mb_detect_order());
     }
 
     /**

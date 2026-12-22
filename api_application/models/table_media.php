@@ -23,7 +23,6 @@
 
 class table_media extends BaseModel
 {
-
     protected $_columns = '';
 
     protected $_join = '';
@@ -91,7 +90,7 @@ class table_media extends BaseModel
     {
         $value = $this->_convertArrayToObject($value);
         unset($value->id);
-        if (!isset($this->$key)) {
+        if (! isset($this->$key)) {
             $value->played_timestamp = $this->_getTimestamp();
             $value->played_ip = $this->_getIp();
             $value->played_count = 0;
@@ -99,7 +98,7 @@ class table_media extends BaseModel
         parent::__set($key, $value);
     }
 
-    public function getGenres($clientId = null, $ownerId = null, $collectionId = null, $collectionCategory = null, $collectionTags = null, $collectionContentId = null, $fileId = null, $fileTypes = null, $fileCategory = null, $fileTags = null, $fileOcsCompatibility = 'all', $fileContentId = null, $artistId = null, $albumId = null, $genre = null, $search = null, array $favoriteIds = null, $sort = 'name', $perpage = 20, $page = 1)
+    public function getGenres($clientId = null, $ownerId = null, $collectionId = null, $collectionCategory = null, $collectionTags = null, $collectionContentId = null, $fileId = null, $fileTypes = null, $fileCategory = null, $fileTags = null, $fileOcsCompatibility = 'all', $fileContentId = null, $artistId = null, $albumId = null, $genre = null, $search = null, ?array $favoriteIds = null, $sort = 'name', $perpage = 20, $page = 1)
     {
         $prefix = $this->getPrefix();
         $columns = $this->getColumns();
@@ -113,8 +112,8 @@ class table_media extends BaseModel
             . " ON {$prefix}files.id = {$prefix}media.file_id";
 
         $statementOption = '';
-        $where = array();
-        $values = array();
+        $where = [];
+        $values = [];
         $order = "{$prefix}media.genre ASC";
         $offset = 0;
 
@@ -154,7 +153,7 @@ class table_media extends BaseModel
             $values[':file_id'] = $fileId;
         }
         if ($fileTypes) {
-            $_fileTypes = array();
+            $_fileTypes = [];
             foreach (explode(',', $fileTypes) as $fileType) {
                 $fileType = trim($fileType);
                 if ($fileType) {
@@ -184,8 +183,7 @@ class table_media extends BaseModel
             $fileOcsCompatible = null;
             if ($fileOcsCompatibility == 'compatible') {
                 $fileOcsCompatible = 1;
-            }
-            else if ($fileOcsCompatibility == 'incompatible') {
+            } elseif ($fileOcsCompatibility == 'incompatible') {
                 $fileOcsCompatible = 0;
             }
             if ($fileOcsCompatible !== null) {
@@ -211,7 +209,7 @@ class table_media extends BaseModel
         }
         if ($search) {
             $isSearchable = false;
-            $_genre = array();
+            $_genre = [];
             foreach (explode(' ', $search) as $keyword) {
                 if ($keyword && strlen($keyword) > 2) {
                     $keyword = $this->getDb()->quote("%$keyword%");
@@ -219,30 +217,30 @@ class table_media extends BaseModel
                     $isSearchable = true;
                 }
             }
-            if (!$isSearchable) {
+            if (! $isSearchable) {
                 return null;
             }
             $where[] = '(' . implode(' OR ', $_genre) . ')';
         }
-        if (!empty($favoriteIds['ownerIds'])
-            || !empty($favoriteIds['collectionIds'])
-            || !empty($favoriteIds['fileIds'])
+        if (
+            ! empty($favoriteIds['ownerIds'])
+            || ! empty($favoriteIds['collectionIds'])
+            || ! empty($favoriteIds['fileIds'])
         ) {
             $where[] = $this->_convertFavoriteIdsToStatement(
                 $favoriteIds,
-                array(
+                [
                     'ownerId' => "{$prefix}media.owner_id",
                     'collectionId' => "{$prefix}media.collection_id",
                     'fileId' => "{$prefix}media.file_id"
-                )
+                ]
             );
         }
 
         if ($where) {
             $statementOption = 'WHERE ' . implode(' AND ', $where)
                 . " AND {$prefix}media.genre IS NOT NULL";
-        }
-        else {
+        } else {
             $statementOption = "WHERE {$prefix}media.genre IS NOT NULL";
         }
 
@@ -262,7 +260,7 @@ class table_media extends BaseModel
         );
         $this->setColumns($columns);
 
-        if (!$genres) {
+        if (! $genres) {
             return null;
         }
 
@@ -274,13 +272,13 @@ class table_media extends BaseModel
         );
         $this->setColumns($columns);
 
-        return array(
+        return [
             'genres' => $genres,
             'pagination' => $pagination
-        );
+        ];
     }
 
-    public function getOwners($clientId = null, $ownerId = null, $collectionId = null, $collectionCategory = null, $collectionTags = null, $collectionContentId = null, $fileId = null, $fileTypes = null, $fileCategory = null, $fileTags = null, $fileOcsCompatibility = 'all', $fileContentId = null, $artistId = null, $albumId = null, $genre = null, $search = null, array $favoriteIds = null, $sort = 'name', $perpage = 20, $page = 1)
+    public function getOwners($clientId = null, $ownerId = null, $collectionId = null, $collectionCategory = null, $collectionTags = null, $collectionContentId = null, $fileId = null, $fileTypes = null, $fileCategory = null, $fileTags = null, $fileOcsCompatibility = 'all', $fileContentId = null, $artistId = null, $albumId = null, $genre = null, $search = null, ?array $favoriteIds = null, $sort = 'name', $perpage = 20, $page = 1)
     {
         $prefix = $this->getPrefix();
         $columns = $this->getColumns();
@@ -299,8 +297,8 @@ class table_media extends BaseModel
             . " ON {$prefix}files.id = {$prefix}media.file_id";
 
         $statementOption = '';
-        $where = array();
-        $values = array();
+        $where = [];
+        $values = [];
         $order = "{$prefix}profiles.name ASC";
         $offset = 0;
 
@@ -340,7 +338,7 @@ class table_media extends BaseModel
             $values[':file_id'] = $fileId;
         }
         if ($fileTypes) {
-            $_fileTypes = array();
+            $_fileTypes = [];
             foreach (explode(',', $fileTypes) as $fileType) {
                 $fileType = trim($fileType);
                 if ($fileType) {
@@ -370,8 +368,7 @@ class table_media extends BaseModel
             $fileOcsCompatible = null;
             if ($fileOcsCompatibility == 'compatible') {
                 $fileOcsCompatible = 1;
-            }
-            else if ($fileOcsCompatibility == 'incompatible') {
+            } elseif ($fileOcsCompatibility == 'incompatible') {
                 $fileOcsCompatible = 0;
             }
             if ($fileOcsCompatible !== null) {
@@ -397,7 +394,7 @@ class table_media extends BaseModel
         }
         if ($search) {
             $isSearchable = false;
-            $_profile = array();
+            $_profile = [];
             foreach (explode(' ', $search) as $keyword) {
                 if ($keyword && strlen($keyword) > 2) {
                     $keyword = $this->getDb()->quote("%$keyword%");
@@ -405,22 +402,23 @@ class table_media extends BaseModel
                     $isSearchable = true;
                 }
             }
-            if (!$isSearchable) {
+            if (! $isSearchable) {
                 return null;
             }
             $where[] = '(' . implode(' OR ', $_profile) . ')';
         }
-        if (!empty($favoriteIds['ownerIds'])
-            || !empty($favoriteIds['collectionIds'])
-            || !empty($favoriteIds['fileIds'])
+        if (
+            ! empty($favoriteIds['ownerIds'])
+            || ! empty($favoriteIds['collectionIds'])
+            || ! empty($favoriteIds['fileIds'])
         ) {
             $where[] = $this->_convertFavoriteIdsToStatement(
                 $favoriteIds,
-                array(
+                [
                     'ownerId' => "{$prefix}media.owner_id",
                     'collectionId' => "{$prefix}media.collection_id",
                     'fileId' => "{$prefix}media.file_id"
-                )
+                ]
             );
         }
 
@@ -444,7 +442,7 @@ class table_media extends BaseModel
         );
         $this->setColumns($columns);
 
-        if (!$owners) {
+        if (! $owners) {
             return null;
         }
 
@@ -456,13 +454,13 @@ class table_media extends BaseModel
         );
         $this->setColumns($columns);
 
-        return array(
+        return [
             'owners' => $owners,
             'pagination' => $pagination
-        );
+        ];
     }
 
-    public function getCollections($clientId = null, $ownerId = null, $collectionId = null, $collectionCategory = null, $collectionTags = null, $collectionContentId = null, $fileId = null, $fileTypes = null, $fileCategory = null, $fileTags = null, $fileOcsCompatibility = 'all', $fileContentId = null, $artistId = null, $albumId = null, $genre = null, $search = null, array $favoriteIds = null, $sort = 'name', $perpage = 20, $page = 1)
+    public function getCollections($clientId = null, $ownerId = null, $collectionId = null, $collectionCategory = null, $collectionTags = null, $collectionContentId = null, $fileId = null, $fileTypes = null, $fileCategory = null, $fileTags = null, $fileOcsCompatibility = 'all', $fileContentId = null, $artistId = null, $albumId = null, $genre = null, $search = null, ?array $favoriteIds = null, $sort = 'name', $perpage = 20, $page = 1)
     {
         $prefix = $this->getPrefix();
         $columns = $this->getColumns();
@@ -483,8 +481,8 @@ class table_media extends BaseModel
             . " ON {$prefix}files.id = {$prefix}media.file_id";
 
         $statementOption = '';
-        $where = array();
-        $values = array();
+        $where = [];
+        $values = [];
         $order = "{$prefix}collections.title ASC";
         $offset = 0;
 
@@ -524,7 +522,7 @@ class table_media extends BaseModel
             $values[':file_id'] = $fileId;
         }
         if ($fileTypes) {
-            $_fileTypes = array();
+            $_fileTypes = [];
             foreach (explode(',', $fileTypes) as $fileType) {
                 $fileType = trim($fileType);
                 if ($fileType) {
@@ -554,8 +552,7 @@ class table_media extends BaseModel
             $fileOcsCompatible = null;
             if ($fileOcsCompatibility == 'compatible') {
                 $fileOcsCompatible = 1;
-            }
-            else if ($fileOcsCompatibility == 'incompatible') {
+            } elseif ($fileOcsCompatibility == 'incompatible') {
                 $fileOcsCompatible = 0;
             }
             if ($fileOcsCompatible !== null) {
@@ -581,7 +578,7 @@ class table_media extends BaseModel
         }
         if ($search) {
             $isSearchable = false;
-            $_collection = array();
+            $_collection = [];
             foreach (explode(' ', $search) as $keyword) {
                 if ($keyword && strlen($keyword) > 2) {
                     $keyword = $this->getDb()->quote("%$keyword%");
@@ -589,22 +586,23 @@ class table_media extends BaseModel
                     $isSearchable = true;
                 }
             }
-            if (!$isSearchable) {
+            if (! $isSearchable) {
                 return null;
             }
             $where[] = '(' . implode(' OR ', $_collection) . ')';
         }
-        if (!empty($favoriteIds['ownerIds'])
-            || !empty($favoriteIds['collectionIds'])
-            || !empty($favoriteIds['fileIds'])
+        if (
+            ! empty($favoriteIds['ownerIds'])
+            || ! empty($favoriteIds['collectionIds'])
+            || ! empty($favoriteIds['fileIds'])
         ) {
             $where[] = $this->_convertFavoriteIdsToStatement(
                 $favoriteIds,
-                array(
+                [
                     'ownerId' => "{$prefix}media.owner_id",
                     'collectionId' => "{$prefix}media.collection_id",
                     'fileId' => "{$prefix}media.file_id"
-                )
+                ]
             );
         }
 
@@ -628,7 +626,7 @@ class table_media extends BaseModel
         );
         $this->setColumns($columns);
 
-        if (!$collections) {
+        if (! $collections) {
             return null;
         }
 
@@ -640,21 +638,21 @@ class table_media extends BaseModel
         );
         $this->setColumns($columns);
 
-        return array(
+        return [
             'collections' => $collections,
             'pagination' => $pagination
-        );
+        ];
     }
 
-    public function getIndex($clientId = null, $ownerId = null, $collectionId = null, $collectionCategory = null, $collectionTags = null, $collectionContentId = null, $fileId = null, $fileTypes = null, $fileCategory = null, $fileTags = null, $fileOcsCompatibility = 'all', $fileContentId = null, $artistId = null, $albumId = null, $genre = null, $search = null, $ids = null, array $favoriteIds = null, $playedTimeperiodBegin = null, $playedTimeperiodEnd = null, $sort = 'name', $perpage = 20, $page = 1)
+    public function getIndex($clientId = null, $ownerId = null, $collectionId = null, $collectionCategory = null, $collectionTags = null, $collectionContentId = null, $fileId = null, $fileTypes = null, $fileCategory = null, $fileTags = null, $fileOcsCompatibility = 'all', $fileContentId = null, $artistId = null, $albumId = null, $genre = null, $search = null, $ids = null, ?array $favoriteIds = null, $playedTimeperiodBegin = null, $playedTimeperiodEnd = null, $sort = 'name', $perpage = 20, $page = 1)
     {
         $prefix = $this->getPrefix();
         $name = $this->getName();
         $columns = $this->getColumns();
 
         $statementOption = '';
-        $where = array();
-        $values = array();
+        $where = [];
+        $values = [];
         $order = "{$prefix}media.title ASC";
         $offset = 0;
 
@@ -694,7 +692,7 @@ class table_media extends BaseModel
             $values[':file_id'] = $fileId;
         }
         if ($fileTypes) {
-            $_fileTypes = array();
+            $_fileTypes = [];
             foreach (explode(',', $fileTypes) as $fileType) {
                 $fileType = trim($fileType);
                 if ($fileType) {
@@ -724,8 +722,7 @@ class table_media extends BaseModel
             $fileOcsCompatible = null;
             if ($fileOcsCompatibility == 'compatible') {
                 $fileOcsCompatible = 1;
-            }
-            else if ($fileOcsCompatibility == 'incompatible') {
+            } elseif ($fileOcsCompatibility == 'incompatible') {
                 $fileOcsCompatible = 0;
             }
             if ($fileOcsCompatible !== null) {
@@ -764,12 +761,12 @@ class table_media extends BaseModel
                     $isSearchable = true;
                 }
             }
-            if (!$isSearchable) {
+            if (! $isSearchable) {
                 return null;
             }
         }
         if ($ids) {
-            $_ids = array();
+            $_ids = [];
             foreach (explode(',', $ids) as $id) {
                 $id = trim($id);
                 if ($id) {
@@ -780,17 +777,18 @@ class table_media extends BaseModel
                 $where[] = "{$prefix}media.id IN (" . implode(',', $_ids) . ')';
             }
         }
-        if (!empty($favoriteIds['ownerIds'])
-            || !empty($favoriteIds['collectionIds'])
-            || !empty($favoriteIds['fileIds'])
+        if (
+            ! empty($favoriteIds['ownerIds'])
+            || ! empty($favoriteIds['collectionIds'])
+            || ! empty($favoriteIds['fileIds'])
         ) {
             $where[] = $this->_convertFavoriteIdsToStatement(
                 $favoriteIds,
-                array(
+                [
                     'ownerId' => "{$prefix}media.owner_id",
                     'collectionId' => "{$prefix}media.collection_id",
                     'fileId' => "{$prefix}media.file_id"
-                )
+                ]
             );
         }
 
@@ -800,14 +798,11 @@ class table_media extends BaseModel
 
         if ($sort == 'newest') {
             $order = "{$prefix}media.id DESC";
-        }
-        else if ($sort == 'track') {
+        } elseif ($sort == 'track') {
             $order = "{$prefix}media.track ASC";
-        }
-        else if ($sort == 'recent') {
+        } elseif ($sort == 'recent') {
             $order = "{$prefix}media.played_timestamp DESC";
-        }
-        else if ($sort == 'frequent') {
+        } elseif ($sort == 'frequent') {
             $order = "{$prefix}media.played_count DESC";
         }
 
@@ -868,7 +863,7 @@ class table_media extends BaseModel
             $this->setName($name);
             $this->setColumns($columns);
 
-            if (!$index) {
+            if (! $index) {
                 return null;
             }
 
@@ -885,8 +880,7 @@ class table_media extends BaseModel
             $this->setPrefix($prefix);
             $this->setName($name);
             $this->setColumns($columns);
-        }
-        else {
+        } else {
             $this->setColumns($this->_columns);
             $index = $this->fetchRowset(
                 $this->_join . ' ' . $statementOption
@@ -895,7 +889,7 @@ class table_media extends BaseModel
             );
             $this->setColumns($columns);
 
-            if (!$index) {
+            if (! $index) {
                 return null;
             }
 
@@ -908,10 +902,10 @@ class table_media extends BaseModel
             $this->setColumns($columns);
         }
 
-        return array(
+        return [
             'index' => $index,
             'pagination' => $pagination
-        );
+        ];
     }
 
     public function getMedia($id)
@@ -924,7 +918,7 @@ class table_media extends BaseModel
             $this->_join
             . " WHERE {$prefix}media.id = :id"
             . ' LIMIT 1',
-            array(':id' => $id)
+            [':id' => $id]
         );
         $this->setColumns($columns);
 
@@ -953,11 +947,11 @@ class table_media extends BaseModel
             . " AND {$prefix}media_artists.name = :artist_name"
             . " AND {$prefix}media_albums.name = :album_name"
             . " LIMIT 1",
-            array(
+            [
                 ':client_id' => $clientId,
                 ':artist_name' => $artistName,
                 ':album_name' => $albumName
-            )
+            ]
         );
         $this->setColumns($columns);
 
@@ -970,11 +964,11 @@ class table_media extends BaseModel
     public function updatePlayedStatus($id)
     {
         if (isset($this->$id)) {
-            parent::__set($id, array(
+            parent::__set($id, [
                 'played_timestamp' => $this->_getTimestamp(),
                 'played_ip' => $this->_getIp(),
                 'played_count' => $this->$id->played_count + 1
-            ));
+            ]);
         }
     }
 
@@ -994,4 +988,40 @@ class table_media extends BaseModel
         $this->setPrimary($primary);
     }
 
+    /**
+     * Album and artist ids used by the media of a collection.
+     *
+     * @return array{albums: string[], artists: string[]}
+     */
+    public function getAlbumAndArtistIdsByCollectionId($collectionId): array
+    {
+        $ids = ['albums' => [], 'artists' => []];
+        $media = $this->fetchRowset(
+            'WHERE collection_id = :collection_id',
+            [':collection_id' => $collectionId]
+        );
+        foreach ($media ?? [] as $item) {
+            $ids['albums'][] = (string)$item->album_id;
+            $ids['artists'][] = (string)$item->artist_id;
+        }
+        $ids['albums'] = array_values(array_unique($ids['albums']));
+        $ids['artists'] = array_values(array_unique($ids['artists']));
+
+        return $ids;
+    }
+
+    /**
+     * Number of media using an album or artist, null if the query failed.
+     *
+     * @param string $column album_id or artist_id
+     */
+    public function countByReference(string $column, $id): ?int
+    {
+        if (! in_array($column, ['album_id', 'artist_id'], true)) {
+            throw new InvalidArgumentException("Unsupported column $column");
+        }
+        $count = $this->count("WHERE $column = :id", [':id' => $id]);
+
+        return $count === false ? null : (int)$count;
+    }
 }

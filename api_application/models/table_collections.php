@@ -23,7 +23,6 @@
 
 class table_collections extends BaseModel
 {
-
     protected $_columns = '';
 
     protected $_join = '';
@@ -75,7 +74,7 @@ class table_collections extends BaseModel
         );
         $value->updated_timestamp = $this->_getTimestamp();
         $value->updated_ip = $this->_getIp();
-        if (!isset($this->$key)) {
+        if (! isset($this->$key)) {
             $value->downloaded_timestamp = $value->updated_timestamp;
             $value->downloaded_ip = $value->updated_ip;
             $value->downloaded_count = 0;
@@ -85,15 +84,15 @@ class table_collections extends BaseModel
         parent::__set($key, $value);
     }
 
-    public function getCollections($status = 'active', $clientId = null, $ownerId = null, $category = null, $tags = null, $contentId = null, $search = null, $ids = null, array $favoriteIds = null, $downloadedTimeperiodBegin = null, $downloadedTimeperiodEnd = null, $sort = 'name', $perpage = 20, $page = 1)
+    public function getCollections($status = 'active', $clientId = null, $ownerId = null, $category = null, $tags = null, $contentId = null, $search = null, $ids = null, ?array $favoriteIds = null, $downloadedTimeperiodBegin = null, $downloadedTimeperiodEnd = null, $sort = 'name', $perpage = 20, $page = 1)
     {
         $prefix = $this->getPrefix();
         $name = $this->getName();
         $columns = $this->getColumns();
 
         $statementOption = '';
-        $where = array();
-        $values = array();
+        $where = [];
+        $values = [];
         $order = "{$prefix}collections.name ASC";
         $offset = 0;
 
@@ -143,12 +142,12 @@ class table_collections extends BaseModel
                     $isSearchable = true;
                 }
             }
-            if (!$isSearchable) {
+            if (! $isSearchable) {
                 return null;
             }
         }
         if ($ids) {
-            $_ids = array();
+            $_ids = [];
             foreach (explode(',', $ids) as $id) {
                 $id = trim($id);
                 if ($id) {
@@ -159,15 +158,16 @@ class table_collections extends BaseModel
                 $where[] = "{$prefix}collections.id IN (" . implode(',', $_ids) . ')';
             }
         }
-        if (!empty($favoriteIds['ownerIds'])
-            || !empty($favoriteIds['collectionIds'])
+        if (
+            ! empty($favoriteIds['ownerIds'])
+            || ! empty($favoriteIds['collectionIds'])
         ) {
             $where[] = $this->_convertFavoriteIdsToStatement(
                 $favoriteIds,
-                array(
+                [
                     'ownerId' => "{$prefix}collections.owner_id",
                     'collectionId' => "{$prefix}collections.id"
-                )
+                ]
             );
         }
 
@@ -177,11 +177,9 @@ class table_collections extends BaseModel
 
         if ($sort == 'newest') {
             $order = "{$prefix}collections.id DESC";
-        }
-        else if ($sort == 'recent') {
+        } elseif ($sort == 'recent') {
             $order = "{$prefix}collections.downloaded_timestamp DESC";
-        }
-        else if ($sort == 'frequent') {
+        } elseif ($sort == 'frequent') {
             $order = "{$prefix}collections.downloaded_count DESC";
         }
 
@@ -242,7 +240,7 @@ class table_collections extends BaseModel
             $this->setName($name);
             $this->setColumns($columns);
 
-            if (!$collections) {
+            if (! $collections) {
                 return null;
             }
 
@@ -259,8 +257,7 @@ class table_collections extends BaseModel
             $this->setPrefix($prefix);
             $this->setName($name);
             $this->setColumns($columns);
-        }
-        else {
+        } else {
             $this->setColumns($this->_columns);
             $collections = $this->fetchRowset(
                 $this->_join . ' ' . $statementOption
@@ -269,7 +266,7 @@ class table_collections extends BaseModel
             );
             $this->setColumns($columns);
 
-            if (!$collections) {
+            if (! $collections) {
                 return null;
             }
 
@@ -282,10 +279,10 @@ class table_collections extends BaseModel
             $this->setColumns($columns);
         }
 
-        return array(
+        return [
             'collections' => $collections,
             'pagination' => $pagination
-        );
+        ];
     }
 
     public function getCollection($id)
@@ -298,7 +295,7 @@ class table_collections extends BaseModel
             $this->_join
             . " WHERE {$prefix}collections.id = :id"
             . ' LIMIT 1',
-            array(':id' => $id)
+            [':id' => $id]
         );
         $this->setColumns($columns);
 
@@ -311,12 +308,11 @@ class table_collections extends BaseModel
     public function updateDownloadedStatus($id)
     {
         if (isset($this->$id)) {
-            parent::__set($id, array(
+            parent::__set($id, [
                 'downloaded_timestamp' => $this->_getTimestamp(),
                 'downloaded_ip' => $this->_getIp(),
                 'downloaded_count' => $this->$id->downloaded_count + 1
-            ));
+            ]);
         }
     }
-
 }

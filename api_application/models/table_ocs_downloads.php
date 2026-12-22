@@ -23,7 +23,6 @@
 
 class table_ocs_downloads extends BaseModel
 {
-
     protected $ocsDbConfig;
     protected $dbName;
 
@@ -55,7 +54,7 @@ class table_ocs_downloads extends BaseModel
 
         $this->_db->addStatementLog($sql);
         $stmt = $this->getDb()->prepare($sql);
-        $ret = $stmt->execute(array(
+        $ret = $stmt->execute([
             'seen'        => $seen_at,
             'ip_inet'     => inet_pton($ip_inet),
             'object_type' => 40,
@@ -65,9 +64,9 @@ class table_ocs_downloads extends BaseModel
             'fp'          => $value['fp'] ? $value['fp'] : null,
             'ua'          => $_SERVER['HTTP_USER_AGENT'] ? $_SERVER['HTTP_USER_AGENT'] : null,
             'member'      => isset($value['u']) ? $value['u'] : null
-        ));
+        ]);
         if (false == $ret) {
-            error_log(__FUNCTION__ . ' - ' . $stmt->errorInfo());
+            error_log(__FUNCTION__ . ' - ' . json_encode($stmt->errorInfo()));
         }
         $stmt->closeCursor();
         $stmt = null;
@@ -89,5 +88,4 @@ class table_ocs_downloads extends BaseModel
         $this->ocsDbConfig = $ocsDbConfig;
         $this->dbName = $this->ocsDbConfig['ocsDbConfig']['database'];
     }
-
 }

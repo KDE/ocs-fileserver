@@ -25,12 +25,12 @@ require_once 'models/table_ocs_downloads.php';
 
 class OcsModel
 {
-
     public $profiles = null;
+    public $ocs_downloads = null;
     protected $_db = null;
-    protected $_config = array('createTables' => false);
+    protected $_config = ['createTables' => false];
 
-    public function __construct(Flooer_Db &$db, array $config = null)
+    public function __construct(Flooer_Db &$db, ?array $config = null)
     {
         $this->_db =& $db;
         if ($config) {
@@ -45,5 +45,4 @@ class OcsModel
     {
         return $this->_db;
     }
-
 }

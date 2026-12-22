@@ -33,6 +33,8 @@
  * @package     Flooer_Controller
  * @author      Akira Ohgaki <akiraohgaki@gmail.com>
  */
+// The dispatcher injects the application resources (request, response, log, ...) as properties.
+#[\AllowDynamicProperties]
 abstract class Flooer_Controller
 {
 
@@ -49,7 +51,7 @@ abstract class Flooer_Controller
      * @param   array $config
      * @return  void
      */
-    public function __construct(array $config = null)
+    public function __construct(?array $config = null)
     {
         if ($config) {
             $this->_config = $config + $this->_config;
@@ -65,10 +67,7 @@ abstract class Flooer_Controller
      */
     public function __call($method, array $arguments)
     {
-        trigger_error(
-            "Method ($method) does not exist",
-            E_USER_ERROR
-        );
+        throw new Flooer_Exception("Method ($method) does not exist", LOG_ERR);
     }
 
     /**

@@ -60,13 +60,13 @@ class Flooer_Application
      *
      * @return  void
      */
-    public function __construct(array $config = null)
+    public function __construct(?array $config = null)
     {
         ob_start();
         $this->_config = array(
             'baseDir'               => './',
             'environment'           => 'production',
-            'safeModeSupport'       => ini_get('safe_mode'),
+            'safeModeSupport'       => false, // safe_mode was removed in PHP 5.4
             'magicQuotesSupport'    => false,
             'mbstringSupport'       => extension_loaded('mbstring'),
             'memoryLimit'           => '128M',
@@ -143,7 +143,7 @@ class Flooer_Application
         switch ($this->_config['environment']) {
             case 'debug':
                 ini_set('display_errors', 1);
-                error_reporting(E_ALL | E_NOTICE | E_STRICT);
+                error_reporting(E_ALL);
                 break;
             case 'development':
                 // Continue to testing
@@ -205,9 +205,7 @@ class Flooer_Application
                     return;
                 }
             }
-            trigger_error(
-                'Invalid bootstrapper', E_USER_ERROR
-            );
+            throw new Flooer_Exception('Invalid bootstrapper', LOG_ERR);
         }
         $bootstrap = new Flooer_Application_Bootstrap(
             $this, $this->_config['bootstrapConfig']
@@ -230,8 +228,8 @@ class Flooer_Application
 
             return;
         }
-        trigger_error(
-            'Resource for dispatcher, HTTP request and response' . ' must be initialized for application', E_USER_ERROR
+        throw new Flooer_Exception(
+            'Resource for dispatcher, HTTP request and response must be initialized for application', LOG_ERR
         );
     }
 

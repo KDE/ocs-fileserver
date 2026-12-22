@@ -62,7 +62,7 @@ class Flooer_Application_Bootstrap
      * @param   array $config
      * @return  void
      */
-    public function __construct(Flooer_Application &$application, array $config = null)
+    public function __construct(Flooer_Application &$application, ?array $config = null)
     {
         $this->_application =& $application;
         if ($config) {

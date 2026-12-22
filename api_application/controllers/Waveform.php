@@ -1,4 +1,5 @@
 <?php
+
 /**
  * file server - part of Opendesktop.org platform project <https://www.opendesktop.org>.
  *
@@ -19,14 +20,14 @@
  */
 class Waveform extends BaseController
 {
-
     /**
      * @throws Flooer_Exception
      */
-    public function getFile() {
+    public function getFile()
+    {
         $id = null;
 
-        if (!empty($this->request->id)) {
+        if (! empty($this->request->id)) {
             $id = $this->request->id;
         }
         $cache = $this->request->cache ?? true;
@@ -34,11 +35,11 @@ class Waveform extends BaseController
         $file = $this->models->files->getFile($id);
 
         // check file pre-conditions
-        if (!$file) {
+        if (! $file) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Not found', LOG_NOTICE);
         }
-        if (!$file->active) {
+        if (! $file->active) {
             $this->log->log("File is inactive (file: $file->id)", LOG_NOTICE);
             $this->response->setStatus(404);
             throw new Flooer_Exception('Not found', LOG_NOTICE);
@@ -52,12 +53,12 @@ class Waveform extends BaseController
         $collection = $this->models->collections->$collectionId;
 
         // check collection pre-conditions
-        if (!$collection) {
+        if (! $collection) {
             $this->log->log("Collection not found (file: $file->id)", LOG_NOTICE);
             $this->response->setStatus(404);
             throw new Flooer_Exception('Not found', LOG_NOTICE);
         }
-        if (!$collection->active) {
+        if (! $collection->active) {
             $this->log->log("Collection is inactive (file: $file->id)", LOG_NOTICE);
             $this->response->setStatus(404);
             throw new Flooer_Exception('Not found', LOG_NOTICE);
@@ -84,5 +85,4 @@ class Waveform extends BaseController
         $this->response->setStatus(404);
         throw new Flooer_Exception('File Not found', LOG_NOTICE);
     }
-
 }

@@ -1,4 +1,6 @@
-<?php /** @noinspection PhpUndefinedFieldInspection */
+<?php
+
+/** @noinspection PhpUndefinedFieldInspection */
 
 use Ocs\Storage\FilesystemAdapter;
 
@@ -25,7 +27,6 @@ use Ocs\Storage\FilesystemAdapter;
 
 class Collections extends BaseController
 {
-
     public function getIndex()
     {
         $status = 'active';
@@ -36,20 +37,20 @@ class Collections extends BaseController
         $contentId = null;
         $search = null; // 3 or more strings
         $ids = null; // Comma-separated list
-        $favoriteIds = array();
+        $favoriteIds = [];
         $downloadedTimeperiodBegin = null; // Datetime format
         $downloadedTimeperiodEnd = null; // Datetime format
         $sort = 'name';
         $perpage = $this->appConfig->general['perpage'];
         $page = 1;
 
-        if (!empty($this->request->status)) {
+        if (! empty($this->request->status)) {
             $status = $this->request->status;
         }
-        if (!empty($this->request->client_id)) {
+        if (! empty($this->request->client_id)) {
             $clientId = $this->request->client_id;
         }
-        if (!empty($this->request->owner_id)) {
+        if (! empty($this->request->owner_id)) {
             $ownerId = $this->request->owner_id;
         }
         if (isset($this->request->category)) {
@@ -61,39 +62,42 @@ class Collections extends BaseController
         if (isset($this->request->content_id)) {
             $contentId = $this->request->content_id;
         }
-        if (!empty($this->request->search)) {
+        if (! empty($this->request->search)) {
             $search = $this->request->search;
         }
-        if (!empty($this->request->ids)) {
+        if (! empty($this->request->ids)) {
             $ids = $this->request->ids;
         }
-        if (!empty($this->request->client_id)
-            && !empty($this->request->favoritesby)
+        if (
+            ! empty($this->request->client_id)
+            && ! empty($this->request->favoritesby)
         ) {
             $favoriteIds = $this->_getFavoriteIds(
                 $this->request->client_id,
                 $this->request->favoritesby
             );
-            if (!$favoriteIds) {
+            if (! $favoriteIds) {
                 $this->response->setStatus(404);
                 throw new Flooer_Exception('Not found', LOG_NOTICE);
             }
         }
-        if (!empty($this->request->downloaded_timeperiod_begin)) {
+        if (! empty($this->request->downloaded_timeperiod_begin)) {
             $downloadedTimeperiodBegin = $this->request->downloaded_timeperiod_begin;
         }
-        if (!empty($this->request->downloaded_timeperiod_end)) {
+        if (! empty($this->request->downloaded_timeperiod_end)) {
             $downloadedTimeperiodEnd = $this->request->downloaded_timeperiod_end;
         }
-        if (!empty($this->request->sort)) {
+        if (! empty($this->request->sort)) {
             $sort = $this->request->sort;
         }
-        if (!empty($this->request->perpage)
+        if (
+            ! empty($this->request->perpage)
             && $this->_isValidPerpageNumber($this->request->perpage)
         ) {
             $perpage = $this->request->perpage;
         }
-        if (!empty($this->request->page)
+        if (
+            ! empty($this->request->page)
             && $this->_isValidPageNumber($this->request->page)
         ) {
             $page = $this->request->page;
@@ -116,7 +120,7 @@ class Collections extends BaseController
             $page
         );
 
-        if (!$collections) {
+        if (! $collections) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Not found', LOG_NOTICE);
         }
@@ -128,26 +132,26 @@ class Collections extends BaseController
     {
         $id = null;
 
-        if (!empty($this->request->id)) {
+        if (! empty($this->request->id)) {
             $id = $this->request->id;
         }
 
         $collection = $this->models->collections->getCollection($id);
 
-        if (!$collection) {
+        if (! $collection) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Not found', LOG_NOTICE);
         }
 
         $this->_setResponseContent(
             'success',
-            array('collection' => $collection)
+            ['collection' => $collection]
         );
     }
 
     public function postCollection()
     {
-        if (!$this->_isAllowedAccess()) {
+        if (! $this->_isAllowedAccess()) {
             $this->response->setStatus(403);
             throw new Flooer_Exception('Forbidden', LOG_NOTICE);
         }
@@ -167,13 +171,13 @@ class Collections extends BaseController
         $contentId = null;
         $contentPage = null;
 
-        if (!empty($this->request->client_id)) {
+        if (! empty($this->request->client_id)) {
             $clientId = $this->request->client_id;
         }
-        if (!empty($this->request->owner_id)) {
+        if (! empty($this->request->owner_id)) {
             $ownerId = $this->request->owner_id;
         }
-        if (!empty($this->request->title)) {
+        if (! empty($this->request->title)) {
             $title = mb_substr(strip_tags($this->request->title), 0, 200);
         }
         if (isset($this->request->description)) {
@@ -191,15 +195,15 @@ class Collections extends BaseController
         if (isset($this->request->content_id)) {
             $contentId = $this->request->content_id;
         }
-        if (!empty($this->request->content_page)) {
+        if (! empty($this->request->content_page)) {
             $contentPage = $this->request->content_page;
         }
 
-        $errors = array();
-        if (!$clientId) {
+        $errors = [];
+        if (! $clientId) {
             $errors['client_id'] = 'Required';
         }
-        if (!$ownerId) {
+        if (! $ownerId) {
             $errors['owner_id'] = 'Required';
         }
 
@@ -207,17 +211,17 @@ class Collections extends BaseController
             $this->response->setStatus(400);
             $this->_setResponseContent(
                 'error',
-                array(
+                [
                     'message' => 'Validation error',
                     'errors' => $errors
-                )
+                ]
             );
             return;
         }
 
         $id = $this->models->collections->generateId();
         $name = $id;
-        if (!$title) {
+        if (! $title) {
             $title = $name;
         }
 
@@ -226,12 +230,12 @@ class Collections extends BaseController
 
         // create collection dir
         $collectionDir = $this->appConfig->general['filesDir'] . DIRECTORY_SEPARATOR . $name;
-        if (!$fileSystemAdapter->testAndCreate($collectionDir)) {
+        if (! $fileSystemAdapter->testAndCreate($collectionDir)) {
             $this->response->setStatus(500);
             throw new Flooer_Exception('Failed to create collection', LOG_ALERT);
         }
 
-        $this->models->collections->$id = array(
+        $this->models->collections->$id = [
             'active' => $active,
             'client_id' => $clientId,
             'owner_id' => $ownerId,
@@ -245,19 +249,19 @@ class Collections extends BaseController
             'version' => $version,
             'content_id' => $contentId,
             'content_page' => $contentPage
-        );
+        ];
 
         $collection = $this->models->collections->getCollection($id);
 
         $this->_setResponseContent(
             'success',
-            array('collection' => $collection)
+            ['collection' => $collection]
         );
     }
 
     public function putCollection()
     {
-        if (!$this->_isAllowedAccess()) {
+        if (! $this->_isAllowedAccess()) {
             $this->response->setStatus(403);
             throw new Flooer_Exception('Forbidden', LOG_NOTICE);
         }
@@ -271,10 +275,10 @@ class Collections extends BaseController
         $contentId = null;
         $contentPage = null;
 
-        if (!empty($this->request->id)) {
+        if (! empty($this->request->id)) {
             $id = $this->request->id;
         }
-        if (!empty($this->request->title)) {
+        if (! empty($this->request->title)) {
             $title = mb_substr(strip_tags($this->request->title), 0, 200);
         }
         if (isset($this->request->description)) {
@@ -292,22 +296,21 @@ class Collections extends BaseController
         if (isset($this->request->content_id)) {
             $contentId = $this->request->content_id;
         }
-        if (!empty($this->request->content_page)) {
+        if (! empty($this->request->content_page)) {
             $contentPage = $this->request->content_page;
         }
 
         $collection = $this->models->collections->$id;
 
-        if (!$collection) {
+        if (! $collection) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Not found', LOG_NOTICE);
-        }
-        else if (!$collection->active || $collection->client_id != $this->request->client_id) {
+        } elseif (! $collection->active || $collection->client_id != $this->request->client_id) {
             $this->response->setStatus(403);
             throw new Flooer_Exception('Forbidden', LOG_NOTICE);
         }
 
-        $updata = array();
+        $updata = [];
         if ($title !== null) {
             $updata['title'] = $title;
         }
@@ -336,30 +339,31 @@ class Collections extends BaseController
 
         $this->_setResponseContent(
             'success',
-            array('collection' => $collection)
+            ['collection' => $collection]
         );
     }
 
-    public function deleteCollection() {
+    public function deleteCollection()
+    {
         // Please be care the remove process in Owners::deleteOwner()
 
-        if (!$this->_isAllowedAccess()) {
+        if (! $this->_isAllowedAccess()) {
             $this->response->setStatus(403);
             throw new Flooer_Exception('Forbidden', LOG_NOTICE);
         }
 
         $id = null;
 
-        if (!empty($this->request->id)) {
+        if (! empty($this->request->id)) {
             $id = $this->request->id;
         }
 
         $collection = $this->models->collections->$id;
 
-        if (!$collection) {
+        if (! $collection) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Not found', LOG_NOTICE);
-        } else if (!$collection->active || $collection->client_id != $this->request->client_id) {
+        } elseif (! $collection->active || $collection->client_id != $this->request->client_id) {
             $this->response->setStatus(403);
             throw new Flooer_Exception('Forbidden', LOG_NOTICE);
         }
@@ -374,19 +378,18 @@ class Collections extends BaseController
 
         // move collection to trash dir
         $trashDir = $this->appConfig->general['filesDir'] . '/.trash';
-        if (!$fileSystemAdapter->testAndCreate($trashDir)) {
+        if (! $fileSystemAdapter->testAndCreate($trashDir)) {
             $this->log->log(__METHOD__ . " - trash dir not found and could not be created: $trashDir");
             $this->response->setStatus(500);
             throw new Flooer_Exception('Failed to remove the collection', LOG_ALERT);
         }
         $pathCollection = $this->appConfig->general['filesDir'] . '/' . $collection->name;
-        if (is_dir($pathCollection) && !rename($pathCollection, $trashDir . '/' . $id . '-' . $collection->name))
-        {
+        if (is_dir($pathCollection) && ! rename($pathCollection, $trashDir . '/' . $id . '-' . $collection->name)) {
             $this->response->setStatus(500);
             throw new Flooer_Exception('Failed to remove the collection', LOG_ALERT);
         }
 
-        $this->models->collections->$id = array('active' => 0);
+        $this->models->collections->$id = ['active' => 0];
         // We do a “soft delete” so the other information in the database is preserved for the time being.
         //$this->models->collections_downloaded->deleteByCollectionId($id);
         //$this->models->files->deleteByCollectionId($id);
@@ -475,5 +478,4 @@ class Collections extends BaseController
 //            $headeronly
 //        );
     }
-
 }

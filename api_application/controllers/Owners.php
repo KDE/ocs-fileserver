@@ -24,7 +24,6 @@ use Ocs\Storage\FilesystemAdapter;
  **/
 class Owners extends BaseController
 {
-
     /**
      * GDPR delete identified by owner_id.
      * Endpoint: DELETE /api/owners/{id}?client_id=X
@@ -33,7 +32,7 @@ class Owners extends BaseController
      */
     public function deleteOwner(): void
     {
-        if (!$this->_isAllowedAccess()) {
+        if (! $this->_isAllowedAccess()) {
             $this->response->setStatus(403);
             throw new Flooer_Exception('Forbidden', LOG_NOTICE);
         }
@@ -56,7 +55,7 @@ class Owners extends BaseController
      */
     public function deleteBycollection(): void
     {
-        if (!$this->_isAllowedAccess()) {
+        if (! $this->_isAllowedAccess()) {
             $this->response->setStatus(403);
             throw new Flooer_Exception('Forbidden', LOG_NOTICE);
         }
@@ -67,7 +66,7 @@ class Owners extends BaseController
         }
 
         $collection = $this->models->collections->{$this->request->id};
-        if (!$collection) {
+        if (! $collection) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Collection not found', LOG_NOTICE);
         }
@@ -81,7 +80,9 @@ class Owners extends BaseController
      *
      * - Profile row is hard-deleted.
      * - All files and collections are hard-deleted from the database.
-     * - Collection directories are permanently removed from disk.
+     * - Collection directories are permanently removed from disk, with what was generated from
+     *   their files elsewhere: extracted comics and ebooks, zsync files and collection thumbnails.
+     * - Albums and artists no other owner's media uses are hard-deleted, with the album covers.
      * - Favorites referencing this owner/user are hard-deleted.
      *
      * @throws Flooer_Exception
@@ -93,9 +94,11 @@ class Owners extends BaseController
         // 1. Remove collections, their files, and files on disk
         $collections = $this->models->collections->fetchRowset(
             'WHERE client_id = :client_id AND owner_id = :owner_id',
-            array(':client_id' => $clientId, ':owner_id' => $ownerId)
+            [':client_id' => $clientId, ':owner_id' => $ownerId]
         );
 
+        $albumIds = [];
+        $artistIds = [];
         if ($collections) {
             foreach ($collections as $collection) {
                 // Delete thumbnail
@@ -103,6 +106,12 @@ class Owners extends BaseController
                 if (is_file($thumbnail)) {
                     unlink($thumbnail);
                 }
+
+                // Files generated from the collection outside its directory
+                $this->_deleteDerivedFiles((string)$collection->id);
+                $media = $this->models->media->getAlbumAndArtistIdsByCollectionId($collection->id);
+                $albumIds = array_merge($albumIds, $media['albums']);
+                $artistIds = array_merge($artistIds, $media['artists']);
 
                 // Permanently delete collection directory from disk.
                 // Both paths are checked unconditionally to clean up any orphaned
@@ -127,6 +136,7 @@ class Owners extends BaseController
                 // Hard-delete the collection record itself
                 unset($this->models->collections->{$collection->id});
             }
+            $this->_deleteUnusedAlbumsAndArtists(array_unique($albumIds), array_unique($artistIds));
             $this->logWithRequestId(__METHOD__ . " collections removed (client:$clientId; owner:$ownerId)");
         }
 
@@ -147,7 +157,7 @@ class Owners extends BaseController
         // 4. Hard-delete all favorites where this person appears as user or as owner
         $favorites = $this->models->favorites->fetchRowset(
             'WHERE client_id = :client_id AND (user_id = :user_id OR owner_id = :owner_id)',
-            array(':client_id' => $clientId, ':user_id' => $ownerId, ':owner_id' => $ownerId)
+            [':client_id' => $clientId, ':user_id' => $ownerId, ':owner_id' => $ownerId]
         );
         if ($favorites) {
             foreach ($favorites as $favorite) {
@@ -156,6 +166,60 @@ class Owners extends BaseController
         }
 
         $this->logWithRequestId(__METHOD__ . " GDPR delete completed (client:$clientId; owner:$ownerId)");
+    }
+
+    /**
+     * Deletes what is generated from a collection's files outside the collection directory:
+     * extracted comics and ebooks, and the zsync files of its files.
+     */
+    private function _deleteDerivedFiles(string $collectionId): void
+    {
+        $general = $this->appConfig->general;
+        foreach (['comicsDir', 'ebooksDir'] as $key) {
+            if (! empty($general[$key]) && is_dir($general[$key] . '/' . $collectionId)) {
+                $this->_deleteDirectoryRecursive($general[$key] . '/' . $collectionId);
+            }
+        }
+
+        if (empty($general['zsyncDir'])) {
+            return;
+        }
+        $files = $this->models->files->fetchRowset(
+            'WHERE collection_id = :collection_id',
+            [':collection_id' => $collectionId]
+        );
+        foreach ($files ?? [] as $file) {
+            $zsync = $general['zsyncDir'] . '/' . $file->id . '.zsync';
+            if (is_file($zsync)) {
+                unlink($zsync);
+            }
+        }
+    }
+
+    /**
+     * Albums and artists are shared by all owners of a client (matched by name). Deletes those
+     * the owner's media used and no other media uses any more, with the album covers.
+     *
+     * @param string[] $albumIds
+     * @param string[] $artistIds
+     */
+    private function _deleteUnusedAlbumsAndArtists(array $albumIds, array $artistIds): void
+    {
+        foreach ($albumIds as $albumId) {
+            if ($this->models->media->countByReference('album_id', $albumId) !== 0) {
+                continue;
+            }
+            $cover = $this->appConfig->general['thumbnailsDir'] . '/album_' . $albumId . '.jpg';
+            if (is_file($cover)) {
+                unlink($cover);
+            }
+            unset($this->models->media_albums->$albumId);
+        }
+        foreach ($artistIds as $artistId) {
+            if ($this->models->media->countByReference('artist_id', $artistId) === 0) {
+                unset($this->models->media_artists->$artistId);
+            }
+        }
     }
 
     /**
@@ -173,5 +237,4 @@ class Owners extends BaseController
             $this->log->log(__METHOD__ . " - rm -rf failed for '$dir' (exit $exitCode)", LOG_ALERT);
         }
     }
-
 }

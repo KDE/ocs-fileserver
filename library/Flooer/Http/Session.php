@@ -74,7 +74,7 @@ class Flooer_Http_Session
      * @param   array $config
      * @return  void
      */
-    public function __construct(array $config = null)
+    public function __construct(?array $config = null)
     {
         if ($config) {
             $this->_config = $config + $this->_config;
@@ -349,14 +349,52 @@ class Flooer_Http_Session
      */
     public function setSaveHandler($open = null, $close = null, $read = null, $write = null, $destroy = null, $gc = null)
     {
-        return session_set_save_handler(
-            $open,
-            $close,
-            $read,
-            $write,
-            $destroy,
-            $gc
-        );
+        // Passing the callbacks to session_set_save_handler() is deprecated as of PHP 8.4.
+        $handler = new class($open, $close, $read, $write, $destroy, $gc) implements SessionHandlerInterface {
+            private $open, $close, $read, $write, $destroy, $gc;
+
+            public function __construct($open, $close, $read, $write, $destroy, $gc)
+            {
+                $this->open = $open;
+                $this->close = $close;
+                $this->read = $read;
+                $this->write = $write;
+                $this->destroy = $destroy;
+                $this->gc = $gc;
+            }
+
+            public function open(string $path, string $name): bool
+            {
+                return (bool)call_user_func($this->open, $path, $name);
+            }
+
+            public function close(): bool
+            {
+                return (bool)call_user_func($this->close);
+            }
+
+            public function read(string $id): string|false
+            {
+                return call_user_func($this->read, $id);
+            }
+
+            public function write(string $id, string $data): bool
+            {
+                return (bool)call_user_func($this->write, $id, $data);
+            }
+
+            public function destroy(string $id): bool
+            {
+                return (bool)call_user_func($this->destroy, $id);
+            }
+
+            public function gc(int $max_lifetime): int|false
+            {
+                return call_user_func($this->gc, $max_lifetime);
+            }
+        };
+
+        return session_set_save_handler($handler, false);
     }
 
     /**

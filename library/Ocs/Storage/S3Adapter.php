@@ -1,4 +1,5 @@
 <?php
+
 /**
  * file server - part of Opendesktop.org platform project <https://www.opendesktop.org>.
  *
@@ -87,7 +88,7 @@ class S3Adapter implements AdapterInterface
 
     private function getAwsClient(): S3Client
     {
-        if (!empty($this->s3Client)) {
+        if (! empty($this->s3Client)) {
             return $this->s3Client;
         }
         // Instantiate an Amazon S3 client.
@@ -112,7 +113,7 @@ class S3Adapter implements AdapterInterface
         while ($counter < 5) {
             $bucketName = $this->appConfig->awss3['bucketPathPrefix'] . '/' . $collectionPath . '/' . $name;
             $awsObjectExists = $awsClient->doesObjectExist($this->appConfig->awss3['bucket'], $bucketName);
-            if (!$awsObjectExists) {
+            if (! $awsObjectExists) {
                 break;
             }
             $counter++;
@@ -195,5 +196,4 @@ class S3Adapter implements AdapterInterface
 
         return $awsClient->doesObjectExist($this->appConfig->awss3['bucket'], $bucketName);
     }
-
 }

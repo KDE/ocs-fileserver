@@ -86,7 +86,7 @@ class Flooer_Application_Dispatch
      *
      * @return  void
      */
-    public function __construct(Flooer_Application &$application, array $config = null)
+    public function __construct(Flooer_Application &$application, ?array $config = null)
     {
         ob_start();
         $this->_application =& $application;

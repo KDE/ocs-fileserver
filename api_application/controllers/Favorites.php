@@ -23,7 +23,6 @@
 
 class Favorites extends BaseController
 {
-
     public function getIndex()
     {
         $clientId = null;
@@ -35,30 +34,32 @@ class Favorites extends BaseController
         $perpage = $this->appConfig->general['perpage'];
         $page = 1;
 
-        if (!empty($this->request->client_id)) {
+        if (! empty($this->request->client_id)) {
             $clientId = $this->request->client_id;
         }
-        if (!empty($this->request->user_id)) {
+        if (! empty($this->request->user_id)) {
             $userId = $this->request->user_id;
         }
-        if (!empty($this->request->owner_id)) {
+        if (! empty($this->request->owner_id)) {
             $ownerId = $this->request->owner_id;
         }
-        if (!empty($this->request->collection_id)) {
+        if (! empty($this->request->collection_id)) {
             $collectionId = $this->request->collection_id;
         }
-        if (!empty($this->request->file_id)) {
+        if (! empty($this->request->file_id)) {
             $fileId = $this->request->file_id;
         }
-        if (!empty($this->request->ids)) {
+        if (! empty($this->request->ids)) {
             $ids = $this->request->ids;
         }
-        if (!empty($this->request->perpage)
+        if (
+            ! empty($this->request->perpage)
             && $this->_isValidPerpageNumber($this->request->perpage)
         ) {
             $perpage = $this->request->perpage;
         }
-        if (!empty($this->request->page)
+        if (
+            ! empty($this->request->page)
             && $this->_isValidPageNumber($this->request->page)
         ) {
             $page = $this->request->page;
@@ -75,7 +76,7 @@ class Favorites extends BaseController
             $page
         );
 
-        if (!$favorites) {
+        if (! $favorites) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Not found', LOG_NOTICE);
         }
@@ -87,20 +88,20 @@ class Favorites extends BaseController
     {
         $id = null;
 
-        if (!empty($this->request->id)) {
+        if (! empty($this->request->id)) {
             $id = $this->request->id;
         }
 
         $favorite = $this->models->favorites->$id;
 
-        if (!$favorite) {
+        if (! $favorite) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Not found', LOG_NOTICE);
         }
 
         $this->_setResponseContent(
             'success',
-            array('favorite' => $favorite)
+            ['favorite' => $favorite]
         );
     }
 
@@ -108,7 +109,7 @@ class Favorites extends BaseController
     {
         // Get favorite information or add new one
 
-        if (!$this->_isAllowedAccess()) {
+        if (! $this->_isAllowedAccess()) {
             $this->response->setStatus(403);
             throw new Flooer_Exception('Forbidden', LOG_NOTICE);
         }
@@ -120,30 +121,30 @@ class Favorites extends BaseController
         $collectionId = null; // Auto detect
         $fileId = null;
 
-        if (!empty($this->request->client_id)) {
+        if (! empty($this->request->client_id)) {
             $clientId = $this->request->client_id;
         }
-        if (!empty($this->request->user_id)) {
+        if (! empty($this->request->user_id)) {
             $userId = $this->request->user_id;
         }
-        if (!empty($this->request->owner_id)) {
+        if (! empty($this->request->owner_id)) {
             $ownerId = $this->request->owner_id;
         }
-        if (!empty($this->request->collection_id)) {
+        if (! empty($this->request->collection_id)) {
             $collectionId = $this->request->collection_id;
         }
-        if (!empty($this->request->file_id)) {
+        if (! empty($this->request->file_id)) {
             $fileId = $this->request->file_id;
         }
 
-        $errors = array();
-        if (!$clientId) {
+        $errors = [];
+        if (! $clientId) {
             $errors['client_id'] = 'Required';
         }
-        if (!$userId) {
+        if (! $userId) {
             $errors['user_id'] = 'Required';
         }
-        if (!$ownerId && !$collectionId && !$fileId) {
+        if (! $ownerId && ! $collectionId && ! $fileId) {
             $errors['owner_id'] = 'Missing';
             $errors['collection_id'] = 'Missing';
             $errors['file_id'] = 'Missing';
@@ -153,10 +154,10 @@ class Favorites extends BaseController
             $this->response->setStatus(400);
             $this->_setResponseContent(
                 'error',
-                array(
+                [
                     'message' => 'Validation error',
                     'errors' => $errors
-                )
+                ]
             );
             return;
         }
@@ -168,15 +169,13 @@ class Favorites extends BaseController
                 $userId,
                 $fileId
             );
-        }
-        else if ($collectionId) {
+        } elseif ($collectionId) {
             $favorite = $this->models->favorites->getFavoriteCollection(
                 $clientId,
                 $userId,
                 $collectionId
             );
-        }
-        else if ($ownerId) {
+        } elseif ($ownerId) {
             $favorite = $this->models->favorites->getFavoriteOwner(
                 $clientId,
                 $userId,
@@ -184,32 +183,29 @@ class Favorites extends BaseController
             );
         }
 
-        if (!$favorite) {
+        if (! $favorite) {
             $_clientId = null;
             if ($fileId) {
                 $file = $this->models->files->$fileId;
-                if (!$file) {
+                if (! $file) {
                     $this->response->setStatus(404);
                     throw new Flooer_Exception('Not found', LOG_NOTICE);
-                }
-                else if (!$file->active) {
+                } elseif (! $file->active) {
                     $this->response->setStatus(403);
                     throw new Flooer_Exception('Forbidden', LOG_NOTICE);
                 }
                 $_clientId = $file->client_id;
                 $ownerId = $file->owner_id;
                 $collectionId = $file->collection_id;
-            }
-            else if ($collectionId) {
+            } elseif ($collectionId) {
                 $collection = $this->models->collections->$collectionId;
-                if (!$collection) {
+                if (! $collection) {
                     $this->response->setStatus(404);
                     throw new Flooer_Exception('Not found', LOG_NOTICE);
                 }
                 $_clientId = $collection->client_id;
                 $ownerId = $collection->owner_id;
-            }
-            else if ($ownerId) {
+            } elseif ($ownerId) {
                 $_clientId = $clientId;
             }
 
@@ -219,43 +215,42 @@ class Favorites extends BaseController
             }
 
             $id = $this->models->favorites->generateId();
-            $this->models->favorites->$id = array(
+            $this->models->favorites->$id = [
                 'client_id' => $clientId,
                 'user_id' => $userId,
                 'owner_id' => $ownerId,
                 'collection_id' => $collectionId,
                 'file_id' => $fileId
-            );
+            ];
 
             $favorite = $this->models->favorites->$id;
         }
 
         $this->_setResponseContent(
             'success',
-            array('favorite' => $favorite)
+            ['favorite' => $favorite]
         );
     }
 
     public function deleteFavorite()
     {
-        if (!$this->_isAllowedAccess()) {
+        if (! $this->_isAllowedAccess()) {
             $this->response->setStatus(403);
             throw new Flooer_Exception('Forbidden', LOG_NOTICE);
         }
 
         $id = null;
 
-        if (!empty($this->request->id)) {
+        if (! empty($this->request->id)) {
             $id = $this->request->id;
         }
 
         $favorite = $this->models->favorites->$id;
 
-        if (!$favorite) {
+        if (! $favorite) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Not found', LOG_NOTICE);
-        }
-        else if ($favorite->client_id != $this->request->client_id) {
+        } elseif ($favorite->client_id != $this->request->client_id) {
             $this->response->setStatus(403);
             throw new Flooer_Exception('Forbidden', LOG_NOTICE);
         }
@@ -264,5 +259,4 @@ class Favorites extends BaseController
 
         $this->_setResponseContent('success');
     }
-
 }

@@ -30,6 +30,8 @@
  * @package     Flooer_View
  * @author      Akira Ohgaki <akiraohgaki@gmail.com>
  */
+// View variables are set as properties.
+#[\AllowDynamicProperties]
 class Flooer_View
 {
 
@@ -49,7 +51,7 @@ class Flooer_View
      * @param   array $config
      * @return  void
      */
-    public function __construct(array $config = null)
+    public function __construct(?array $config = null)
     {
         if ($config) {
             $this->_config = $config + $this->_config;

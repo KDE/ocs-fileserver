@@ -1,4 +1,5 @@
 <?php
+
 /**
  * file server - part of Opendesktop.org platform project <https://www.opendesktop.org>.
  *
@@ -25,7 +26,6 @@ use Exception;
 
 class UrlSigner
 {
-
     /**
      * Sign a URL
      *
@@ -53,11 +53,11 @@ class UrlSigner
             $expiration = (new DateTime())->modify((int)$expiration . ' minutes');
         }
 
-        if (!$expiration instanceof DateTime) {
+        if (! $expiration instanceof DateTime) {
             throw new Exception('Expiration date must be an instance of DateTime or an integer');
         }
 
-        if (!self::isFuture($expiration->getTimestamp())) {
+        if (! self::isFuture($expiration->getTimestamp())) {
             throw new Exception('Expiration date must be in the future');
         }
 
@@ -95,18 +95,18 @@ class UrlSigner
     {
 
         $param_expires = preg_quote('expires');
-        if (!preg_match($regex1 = "/(:?&|\?)?{$param_expires}=([0-9]{10})/", $url, $matches)) {
+        if (! preg_match($regex1 = "/(:?&|\?)?{$param_expires}=([0-9]{10})/", $url, $matches)) {
             return false;
         }
         // Get the expires param
         $expiration = $matches[2];
 
 
-        if (!self::isFuture($expiration)) {
+        if (! self::isFuture($expiration)) {
             return false;
         }
         $param_name = preg_quote('signature');
-        if (!preg_match($regex2 = "/(:?&|\?)?{$param_name}=([0-9a-f]{32})/", $url, $matches)) {
+        if (! preg_match($regex2 = "/(:?&|\?)?{$param_name}=([0-9a-f]{32})/", $url, $matches)) {
             return false;
         }
         // Get the signature param

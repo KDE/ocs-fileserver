@@ -25,7 +25,6 @@ use Ocs\Storage\FilesystemAdapter;
 
 class Index extends BaseController
 {
-
     public function getIndex()
     {
         if ($this->_isAllowedAccess()) {
@@ -37,14 +36,14 @@ class Index extends BaseController
         throw new Flooer_Exception('Forbidden', LOG_NOTICE);
     }
 
-    public function getHealth() {
+    public function getHealth()
+    {
         $filesystem = new FilesystemAdapter($this->appConfig);
         if ($filesystem->isFile($this->appConfig->general['filesDir'] . '/empty')) {
-            $this->_setResponseContent('success',['message' => "I'm alive."]);
+            $this->_setResponseContent('success', ['message' => "I'm alive."]);
             return;
         }
         $this->response->setStatus(500);
         throw new Flooer_Exception('Internal Server Error: Resource not accessible.', LOG_NOTICE);
     }
-
 }

@@ -23,7 +23,6 @@
 
 class BaseModel extends Flooer_Db_Table
 {
-
     /**
      * Generates an ID number for primary key
      *
@@ -48,9 +47,27 @@ class BaseModel extends Flooer_Db_Table
         return $id;
     }
 
+    /**
+     * Generates a 64-bit ID for the download statistic tables
+     *
+     * MySQL/MariaDB: UUID_SHORT(). Other drivers (SQLite in local development)
+     * have no such function: there the ID is built from the current time in
+     * microseconds and a random part. It stays below the BIGINT signed maximum
+     * until the year 2262.
+     *
+     * @return string
+     * @throws Flooer_Exception
+     */
     public function generateNewId()
     {
+        if ($this->_db->getAttribute(PDO::ATTR_DRIVER_NAME) !== 'mysql') {
+            return (string)((int)(microtime(true) * 1000000) * 1000 + random_int(0, 999));
+        }
+
         $result = $this->_db->query("SELECT UUID_SHORT();");
+        if ($result === false) {
+            throw new Flooer_Exception('UUID_SHORT() failed: ' . json_encode($this->_db->errorInfo()), LOG_ERR);
+        }
         $res = $result->fetchAll();
 
         return $res[0]['UUID_SHORT()'];
@@ -70,19 +87,19 @@ class BaseModel extends Flooer_Db_Table
         $ip = isset($_SERVER['HTTP_X_FORWARDED_FOR']) ? explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']) : $_SERVER['REMOTE_ADDR'];
 
         if (is_array($ip)) {
-            return mb_strimwidth($ip[0],0,39);
+            return mb_strimwidth($ip[0], 0, 39);
         }
 
-        return mb_strimwidth($ip,0,39);
+        return mb_strimwidth($ip, 0, 39);
     }
 
     protected function _getReferer()
     {
         if (isset($_SERVER['HTTP_X_FORWARDED_REFERRER'])) {
-            return mb_strimwidth($_SERVER['HTTP_X_FORWARDED_REFERRER'],0,255);
+            return mb_strimwidth($_SERVER['HTTP_X_FORWARDED_REFERRER'], 0, 255);
         }
-        if (!empty($_SERVER['HTTP_REFERER'])) {
-            return mb_strimwidth($_SERVER['HTTP_REFERER'],0,255);
+        if (! empty($_SERVER['HTTP_REFERER'])) {
+            return mb_strimwidth($_SERVER['HTTP_REFERER'], 0, 255);
         }
 
         return null;
@@ -118,26 +135,26 @@ class BaseModel extends Flooer_Db_Table
 
     protected function _convertFavoriteIdsToStatement(array $favoriteIds, array $columns)
     {
-        $whereOr = array();
+        $whereOr = [];
 
-        if (!empty($favoriteIds['ownerIds']) && !empty($columns['ownerId'])) {
-            $ownerIds = array();
+        if (! empty($favoriteIds['ownerIds']) && ! empty($columns['ownerId'])) {
+            $ownerIds = [];
             foreach ($favoriteIds['ownerIds'] as $id) {
                 $ownerIds[] = $this->getDb()->quote($id);
             }
             $whereOr[] = "{$columns['ownerId']} IN (" . implode(',', $ownerIds) . ")";
         }
 
-        if (!empty($favoriteIds['collectionIds']) && !empty($columns['collectionId'])) {
-            $collectionIds = array();
+        if (! empty($favoriteIds['collectionIds']) && ! empty($columns['collectionId'])) {
+            $collectionIds = [];
             foreach ($favoriteIds['collectionIds'] as $id) {
                 $collectionIds[] = $this->getDb()->quote($id);
             }
             $whereOr[] = "{$columns['collectionId']} IN (" . implode(',', $collectionIds) . ")";
         }
 
-        if (!empty($favoriteIds['fileIds']) && !empty($columns['fileId'])) {
-            $fileIds = array();
+        if (! empty($favoriteIds['fileIds']) && ! empty($columns['fileId'])) {
+            $fileIds = [];
             foreach ($favoriteIds['fileIds'] as $id) {
                 $fileIds[] = $this->getDb()->quote($id);
             }
@@ -150,5 +167,4 @@ class BaseModel extends Flooer_Db_Table
 
         return '';
     }
-
 }

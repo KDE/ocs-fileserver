@@ -1,4 +1,5 @@
 <?php
+
 /** @noinspection PhpUndefinedFieldInspection */
 /** @noinspection PhpUnused */
 
@@ -29,7 +30,7 @@ class Comics extends BaseController
     public function getExtractcomic()
     {
         $id = null;
-        if (!empty($this->request->id)) {
+        if (! empty($this->request->id)) {
             $id = $this->request->id;
         }
 
@@ -39,7 +40,7 @@ class Comics extends BaseController
 
         $file = $this->models->files->$id;
 
-        if (!$file) {
+        if (! $file) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Not found', LOG_NOTICE);
         }
@@ -49,7 +50,7 @@ class Comics extends BaseController
 
         $collectionId = $file->collection_id;
 
-        if (!$collectionId) {
+        if (! $collectionId) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Collection not found', LOG_NOTICE);
         }
@@ -58,12 +59,12 @@ class Comics extends BaseController
 
         $this->log->log("Create folders (collection: $testPath;)", LOG_NOTICE);
 
-        if (!is_dir($this->appConfig->general['comicsDir'] . '/' . $collectionId) && !mkdir($this->appConfig->general['comicsDir'] . '/' . $collectionId)) {
+        if (! is_dir($this->appConfig->general['comicsDir'] . '/' . $collectionId) && ! mkdir($this->appConfig->general['comicsDir'] . '/' . $collectionId)) {
             $this->response->setStatus(500);
             throw new Flooer_Exception('Failed to create collection folder', LOG_ALERT);
         }
 
-        if (!is_dir($this->appConfig->general['comicsDir'] . '/' . $collectionId . '/' . $file->id) && !mkdir($this->appConfig->general['comicsDir'] . '/' . $collectionId . '/' . $file->id)) {
+        if (! is_dir($this->appConfig->general['comicsDir'] . '/' . $collectionId . '/' . $file->id) && ! mkdir($this->appConfig->general['comicsDir'] . '/' . $collectionId . '/' . $file->id)) {
             $this->response->setStatus(500);
             throw new Flooer_Exception('Failed to create comic folder', LOG_ALERT);
         }
@@ -92,54 +93,109 @@ class Comics extends BaseController
                     //$this->log->log("Comic-Page-Path: ".$filename, LOG_NOTICE);
 
                     if ($this->endsWith($zip->getNameIndex($i), '.jpg') || $this->endsWith($zip->getNameIndex($i), '.gif') || $this->endsWith($zip->getNameIndex($i), '.png') || $this->endsWith($zip->getNameIndex($i), '.webp')) {
-
                         copy("zip://" . $filePath . $file->name . "#" . $filename, $comicPath . $folderName . $fileinfo['basename']);
                     }
-
                 }
                 $zip->close();
             }
         } else {
             if ($this->endsWith($file->name, ".cbr")) {
-
-                exec('rar e ' . $filePath . $file->name . ' ' . $comicPath);
-
+                // Overwrite pages of an earlier extraction (-o+) and never wait for an answer:
+                // -p- skips the password query of encrypted archives, -y answers other queries.
+                exec('rar e -o+ -p- -y -- ' . escapeshellarg($filePath . $file->name) . ' ' . escapeshellarg($comicPath) . ' 2>&1', $output, $exitCode);
+                if ($exitCode !== 0) {
+                    // Exit code 1 are warnings, e.g. a link rar did not extract.
+                    $this->log->log("rar failed (file: $file->id; exit $exitCode): " . implode(' ', $output), $exitCode === 1 ? LOG_WARNING : LOG_ERR);
+                }
             }
         }
 
-        //normalize file names
-        foreach (new DirectoryIterator($comicPath) as $fn) {
-
-            $nameString = $fn->getFilename();
+        // Normalize file names. They come from the archive, so no shell command may see them.
+        foreach (scandir($comicPath) ?: [] as $nameString) {
+            $path = $comicPath . $nameString;
+            if (is_link($path)) {
+                // An archive could link to files outside the comic, which the page view would serve.
+                unlink($path);
+                continue;
+            }
+            if (! is_file($path)) {
+                continue;
+            }
             if ($this->endsWith($nameString, '.jpg') || $this->endsWith($nameString, '.gif') || $this->endsWith($nameString, '.png') || $this->endsWith($nameString, '.webp')) {
-                if ($nameString != $this->normalizeString($nameString)) {
-                    $cmd = 'mv ' . '\'' . $comicPath . $nameString . '\'' . ' ' . '\'' . $comicPath . $this->normalizeString($nameString) . '\'';
-                    //$this->log->log("Rename file: ".$cmd, LOG_NOTICE);
-
-                    exec($cmd);
-
-                    $nameString = $this->normalizeString($nameString);
+                $normalized = $this->normalizeString($nameString);
+                if ($nameString != $normalized) {
+                    if (! rename($path, $comicPath . $normalized)) {
+                        $this->log->log("Failed to rename comic page (file: $file->id; page: $normalized)", LOG_ERR);
+                        continue;
+                    }
+                    $nameString = $normalized;
                 }
 
                 //Convert webp to png
                 if ($this->endsWith($nameString, '.webp')) {
-                    $cmd = 'dwebp ' . '\'' . $comicPath . $nameString . '\'' . ' -o ' . '\'' . $comicPath . $nameString . '.png\'';
-                    //$this->log->log("Rename file: ".$cmd, LOG_NOTICE);
-
-                    exec($cmd);
-
-                    unlink($comicPath . $nameString);
-
+                    $this->convertWebpToPng($comicPath . $nameString);
                 }
-
             }
-
         }
 
         $this->log->log("Extract: Done", LOG_NOTICE);
 
         $this->_setResponseContent('success');
         exit;
+    }
+
+    /**
+     * Path of a page of an extracted book. Answers 404 for anything that is no regular file below
+     * the book's directory, such as a "../" in the requested name or in the OPF path of an EPUB.
+     *
+     * @throws Flooer_Exception
+     */
+    private function pagePathBelow(string $bookDir, string $relative): string
+    {
+        $segments = [];
+        foreach (explode('/', $relative) as $segment) {
+            if ($segment === '' || $segment === '.') {
+                continue;
+            }
+            if ($segment === '..') {
+                if (! $segments) {
+                    $segments = null;
+                    break;
+                }
+                array_pop($segments);
+                continue;
+            }
+            $segments[] = $segment;
+        }
+        $path = $segments ? rtrim($bookDir, '/') . '/' . implode('/', $segments) : null;
+        if ($path === null || str_contains($path, "\0") || ! is_file($path) || is_link($path)) {
+            $this->log->log("Page not found or outside the book: $relative", LOG_NOTICE);
+            $this->response->setStatus(404);
+            throw new Flooer_Exception('Not found', LOG_NOTICE);
+        }
+
+        return $path;
+    }
+
+    /**
+     * Replaces a WebP page with <name>.webp.png; keeps the WebP if it cannot be converted.
+     */
+    private function convertWebpToPng(string $path): void
+    {
+        try {
+            // Warnings of GD become exceptions through Flooer's error handler.
+            $converted = function_exists('imagecreatefromwebp')
+                && ($image = imagecreatefromwebp($path)) !== false
+                && imagepng($image, $path . '.png');
+        } catch (Throwable $exception) {
+            $converted = false;
+        }
+        if (! $converted) {
+            $this->log->log("Failed to convert comic page to png: $path", LOG_ERR);
+
+            return;
+        }
+        unlink($path);
     }
 
     /**
@@ -180,7 +236,7 @@ class Comics extends BaseController
     public function getExtractebook()
     {
         $id = null;
-        if (!empty($this->request->id)) {
+        if (! empty($this->request->id)) {
             $id = $this->request->id;
         }
 
@@ -190,7 +246,7 @@ class Comics extends BaseController
 
         $file = $this->models->files->$id;
 
-        if (!$file) {
+        if (! $file) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Not found', LOG_NOTICE);
         }
@@ -200,7 +256,7 @@ class Comics extends BaseController
 
         $collectionId = $file->collection_id;
 
-        if (!$collectionId) {
+        if (! $collectionId) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Collection not found', LOG_NOTICE);
         }
@@ -209,12 +265,12 @@ class Comics extends BaseController
 
         $this->log->log("Create folders (collection: $testPath;)", LOG_NOTICE);
 
-        if (!is_dir($this->appConfig->general['ebooksDir'] . '/' . $collectionId) && !mkdir($this->appConfig->general['ebooksDir'] . '/' . $collectionId, 0777)) {
+        if (! is_dir($this->appConfig->general['ebooksDir'] . '/' . $collectionId) && ! mkdir($this->appConfig->general['ebooksDir'] . '/' . $collectionId, 0777)) {
             $this->response->setStatus(500);
             throw new Flooer_Exception('Failed to create collection folder', LOG_ALERT);
         }
 
-        if (!is_dir($this->appConfig->general['ebooksDir'] . '/' . $collectionId . '/' . $file->id) && !mkdir($this->appConfig->general['ebooksDir'] . '/' . $collectionId . '/' . $file->id)) {
+        if (! is_dir($this->appConfig->general['ebooksDir'] . '/' . $collectionId . '/' . $file->id) && ! mkdir($this->appConfig->general['ebooksDir'] . '/' . $collectionId . '/' . $file->id)) {
             $this->response->setStatus(500);
             throw new Flooer_Exception('Failed to create ebooks folder', LOG_ALERT);
         }
@@ -248,7 +304,7 @@ class Comics extends BaseController
     public function getToc()
     {
         $id = null;
-        if (!empty($this->request->id)) {
+        if (! empty($this->request->id)) {
             $id = $this->request->id;
         }
 
@@ -258,7 +314,7 @@ class Comics extends BaseController
 
         $file = $this->models->files->$id;
 
-        if (!$file) {
+        if (! $file) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Not found', LOG_NOTICE);
         }
@@ -268,7 +324,7 @@ class Comics extends BaseController
 
         $collectionId = $file->collection_id;
 
-        if (!$collectionId) {
+        if (! $collectionId) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Collection not found', LOG_NOTICE);
         }
@@ -282,7 +338,6 @@ class Comics extends BaseController
             //$this->log->log("Ebook Object:" . print_r($ebook, true), LOG_NOTICE);
 
             $toc = $ebook->getTOC();
-
         } else {
             $comicPath = $this->appConfig->general['comicsDir'] . '/' . $collectionId . '/' . $file->id;
 
@@ -299,10 +354,9 @@ class Comics extends BaseController
 
                 $this->log->log("Read from Toc-File: $tocFile", LOG_NOTICE);
             } else {
-                $toc = array();
+                $toc = [];
 
                 foreach (new DirectoryIterator($comicPath) as $fn) {
-
                     $nameString = $fn->getFilename();
                     if ($this->endsWith($nameString, '.jpg') || $this->endsWith($nameString, '.gif') || $this->endsWith($nameString, '.png') || $this->endsWith($nameString, '.webp')) {
                         $toc[] = $nameString;
@@ -327,7 +381,7 @@ class Comics extends BaseController
         }
 
 
-        $this->_setResponseContent('success', array('files' => $toc));
+        $this->_setResponseContent('success', ['files' => $toc]);
     }
 
     /**
@@ -337,12 +391,12 @@ class Comics extends BaseController
     public function getPage()
     {
         $id = null;
-        if (!empty($this->request->id)) {
+        if (! empty($this->request->id)) {
             $id = $this->request->id;
         }
 
         $filename = null;
-        if (!empty($this->request->filename)) {
+        if (! empty($this->request->filename)) {
             $filename = $this->request->filename;
         }
 
@@ -352,7 +406,7 @@ class Comics extends BaseController
 
         $file = $this->models->files->$id;
 
-        if (!$file) {
+        if (! $file) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Not found', LOG_NOTICE);
         }
@@ -362,7 +416,7 @@ class Comics extends BaseController
 
         $collectionId = $file->collection_id;
 
-        if (!$collectionId) {
+        if (! $collectionId) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Collection not found', LOG_NOTICE);
         }
@@ -375,14 +429,13 @@ class Comics extends BaseController
             $ebook->init($comicPath);
 
             //$this->log->log("Ebook Object:" . print_r($ebook, true), LOG_NOTICE);
-            $pagePath = $comicPath . $ebook->getOPFDir() . '/' . $filename;
+            $pagePath = $this->pagePathBelow($comicPath, $ebook->getOPFDir() . '/' . $filename);
 
             $page = fopen($pagePath, 'rb');
 
-            if (!$page) {
+            if (! $page) {
                 $this->log->log("Page not found:" . $pagePath, LOG_NOTICE);
             } else {
-
                 //$serverUri = $this->appConfig->general['ebookUri'] . '/api/files/pageitem?id=' . $file->id . '&filename=' . $filename . '/';
 
                 //replace href links with links to /api/files/pageitem?FILE_ID&filename=FILENAME
@@ -400,14 +453,12 @@ class Comics extends BaseController
                 fpassthru($page);
                 //print_r($result);
             }
-
         } else {
-
             $comicPath = $this->appConfig->general['comicsDir'] . '/' . $collectionId . '/' . $file->id . '/';
 
             $this->log->log("Comic-Path: " . $comicPath . $filename, LOG_NOTICE);
 
-            $page = fopen($comicPath . $filename, 'rb');
+            $page = fopen($this->pagePathBelow($comicPath, (string)$filename), 'rb');
 
             if ($this->endsWith($filename, ".jpg")) {
                 //file_put_contents($saveName,$zip->getFromIndex(0));
@@ -447,12 +498,12 @@ class Comics extends BaseController
     public function getPageitem()
     {
         $id = null;
-        if (!empty($this->request->id)) {
+        if (! empty($this->request->id)) {
             $id = $this->request->id;
         }
 
         $filename = null;
-        if (!empty($this->request->filename)) {
+        if (! empty($this->request->filename)) {
             $filename = $this->request->filename;
         }
 
@@ -462,7 +513,7 @@ class Comics extends BaseController
 
         $file = $this->models->files->$id;
 
-        if (!$file) {
+        if (! $file) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Not found', LOG_NOTICE);
         }
@@ -472,7 +523,7 @@ class Comics extends BaseController
 
         $collectionId = $file->collection_id;
 
-        if (!$collectionId) {
+        if (! $collectionId) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Collection not found', LOG_NOTICE);
         }
@@ -485,11 +536,11 @@ class Comics extends BaseController
             $ebook->init($comicPath);
 
             //$this->log->log("Ebook Object:" . print_r($ebook, true), LOG_NOTICE);
-            $pagePath = $comicPath . $ebook->getOPFDir() . '/' . $filename;
+            $pagePath = $this->pagePathBelow($comicPath, $ebook->getOPFDir() . '/' . $filename);
 
             $page = fopen($pagePath, 'rb');
 
-            if (!$page) {
+            if (! $page) {
                 $this->log->log("Page Item not found:" . $pagePath, LOG_NOTICE);
             } else {
                 header('Content-type: ' . mime_content_type($pagePath));
@@ -533,5 +584,4 @@ class Comics extends BaseController
 
         return $fileNameList;
     }
-
 }

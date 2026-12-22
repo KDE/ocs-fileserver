@@ -23,7 +23,6 @@
 
 class Bootstrap extends Flooer_Application_Bootstrap
 {
-
     public function initAppConfig()
     {
         $this->getApplication()->setResource(
@@ -106,8 +105,7 @@ class Bootstrap extends Flooer_Application_Bootstrap
         try {
             $db = new Flooer_Db(parse_ini_file('configs/database.ini', true));
             $this->getApplication()->setResource('db', $db);
-        }
-        catch (Exception $exception) {
+        } catch (Exception $exception) {
             $response = $this->getApplication()->getResource('response');
             $log = $this->getApplication()->getResource('log');
             $log->log($exception->getMessage(), LOG_ALERT);
@@ -145,5 +143,4 @@ class Bootstrap extends Flooer_Application_Bootstrap
         }
         $this->getApplication()->setResource('redisCache', $redisCache);
     }
-
 }

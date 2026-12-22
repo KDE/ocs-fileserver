@@ -23,7 +23,6 @@
 
 class table_files extends BaseModel
 {
-
     protected $_columns = '';
 
     protected $_join = '';
@@ -47,7 +46,7 @@ class table_files extends BaseModel
         unset($value->id, $value->created_timestamp, $value->created_ip, $value->updated_timestamp, $value->updated_ip);
         $value->updated_timestamp = $this->_getTimestamp();
         $value->updated_ip = $this->_getIp();
-        if (!isset($this->$key)) {
+        if (! isset($this->$key)) {
             $value->downloaded_timestamp = $value->updated_timestamp;
             $value->downloaded_ip = $value->updated_ip;
             //$value->downloaded_count = 0;
@@ -58,7 +57,8 @@ class table_files extends BaseModel
         parent::__set($key, $value);
     }
 
-    public function getFiles($originId = null,
+    public function getFiles(
+        $originId = null,
         $status = 'active',
         $clientId = null,
         $ownerId = null,
@@ -74,20 +74,20 @@ class table_files extends BaseModel
         $contentId = null,
         $search = null,
         $ids = null,
-                             array $favoriteIds = null,
+        ?array $favoriteIds = null,
         $downloadedTimeperiodBegin = null,
         $downloadedTimeperiodEnd = null,
         $sort = 'name',
         $perpage = 20,
-        $page = 1)
-    {
+        $page = 1
+    ) {
         $prefix = $this->getPrefix();
         $name = $this->getName();
         $columns = $this->getColumns();
 
         $statementOption = '';
-        $where = array();
-        $values = array();
+        $where = [];
+        $values = [];
         $order = "{$prefix}files.name ASC";
         $offset = 0;
 
@@ -143,7 +143,7 @@ class table_files extends BaseModel
             $values[':collection_content_id'] = $collectionContentId;
         }
         if ($types) {
-            $_types = array();
+            $_types = [];
             foreach (explode(',', $types) as $type) {
                 $type = trim($type);
                 if ($type) {
@@ -196,12 +196,12 @@ class table_files extends BaseModel
                     $isSearchable = true;
                 }
             }
-            if (!$isSearchable) {
+            if (! $isSearchable) {
                 return null;
             }
         }
         if ($ids) {
-            $_ids = array();
+            $_ids = [];
             foreach (explode(',', $ids) as $id) {
                 $id = trim($id);
                 if ($id) {
@@ -212,10 +212,10 @@ class table_files extends BaseModel
                 $where[] = "{$prefix}files.id IN (" . implode(',', $_ids) . ')';
             }
         }
-        if (!empty($favoriteIds['ownerIds']) || !empty($favoriteIds['collectionIds']) || !empty($favoriteIds['fileIds'])) {
-            $where[] = $this->_convertFavoriteIdsToStatement($favoriteIds, array('ownerId'      => "{$prefix}files.owner_id",
+        if (! empty($favoriteIds['ownerIds']) || ! empty($favoriteIds['collectionIds']) || ! empty($favoriteIds['fileIds'])) {
+            $where[] = $this->_convertFavoriteIdsToStatement($favoriteIds, ['ownerId'      => "{$prefix}files.owner_id",
                                                                                  'collectionId' => "{$prefix}files.collection_id",
-                                                                                 'fileId'       => "{$prefix}files.id"));
+                                                                                 'fileId'       => "{$prefix}files.id"]);
         }
 
         if ($where) {
@@ -274,7 +274,7 @@ class table_files extends BaseModel
             $this->setName($name);
             $this->setColumns($columns);
 
-            if (!$files) {
+            if (! $files) {
                 return null;
             }
 
@@ -292,7 +292,7 @@ class table_files extends BaseModel
             $files = $this->fetchRowset($this->_join . ' ' . $statementOption . " ORDER BY $order LIMIT $perpage OFFSET $offset", $values);
             $this->setColumns($columns);
 
-            if (!$files) {
+            if (! $files) {
                 return null;
             }
 
@@ -301,8 +301,8 @@ class table_files extends BaseModel
             $this->setColumns($columns);
         }
 
-        return array('files'      => $files,
-                     'pagination' => $pagination);
+        return ['files'      => $files,
+                     'pagination' => $pagination];
     }
 
     public function getFile($id)
@@ -311,7 +311,7 @@ class table_files extends BaseModel
         $columns = $this->getColumns();
 
         $this->setColumns($this->_columns);
-        $file = $this->fetchRow($this->_join . " WHERE {$prefix}files.id = :id" . ' LIMIT 1', array(':id' => $id));
+        $file = $this->fetchRow($this->_join . " WHERE {$prefix}files.id = :id" . ' LIMIT 1', [':id' => $id]);
         $this->setColumns($columns);
 
         if ($file) {
@@ -332,7 +332,7 @@ class table_files extends BaseModel
                     return $file->origin_id;
                 } else {
                     if ($of == 'latest') {
-                        $latestFile = $this->fetchRow('WHERE origin_id = :origin_id' . ' ORDER BY id DESC LIMIT 1', array(':origin_id' => $file->origin_id));
+                        $latestFile = $this->fetchRow('WHERE origin_id = :origin_id' . ' ORDER BY id DESC LIMIT 1', [':origin_id' => $file->origin_id]);
 
                         return $latestFile->id;
                     }
@@ -346,9 +346,9 @@ class table_files extends BaseModel
     public function updateDownloadedStatus($id)
     {
         if (isset($this->$id)) {
-            parent::__set($id, array('downloaded_timestamp' => $this->_getTimestamp(),
+            parent::__set($id, ['downloaded_timestamp' => $this->_getTimestamp(),
                                      'downloaded_ip'        => $this->_getIp(),
-                                     'downloaded_count'     => $this->$id->downloaded_count + 1));
+                                     'downloaded_count'     => $this->$id->downloaded_count + 1]);
         }
     }
 
@@ -359,5 +359,4 @@ class table_files extends BaseModel
         unset($this->$collectionId);
         $this->setPrimary($primary);
     }
-
 }

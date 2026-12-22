@@ -1,4 +1,5 @@
 <?php
+
 /**
  * file server - part of Opendesktop.org platform project <https://www.opendesktop.org>.
  *
@@ -24,21 +25,23 @@ use finfo;
 
 class SketchChecker
 {
-    public function validate($fileTempPath, $fileName, $id3Tags) {
+    public function validate($fileTempPath, $fileName, $id3Tags)
+    {
         return $this->testIsSketch($fileTempPath, $fileName, $id3Tags);
     }
 
-    private function testIsSketch($fileTmpPath, $fileName, $id3Tags) {
+    private function testIsSketch($fileTmpPath, $fileName, $id3Tags)
+    {
         $resultData = $this->testFileExists($fileTmpPath);
-        if (!$resultData['isValid']) {
+        if (! $resultData['isValid']) {
             return $resultData;
         }
         $resultData = $this->testFileName($fileName);
-        if (!$resultData['isValid']) {
+        if (! $resultData['isValid']) {
             return $resultData;
         }
         $resultData = $this->testIsWaveFile($fileTmpPath);
-        if (!$resultData['isValid']) {
+        if (! $resultData['isValid']) {
             return $resultData;
         }
         if (isset($id3Tags['error'])) {
@@ -51,15 +54,17 @@ class SketchChecker
         return $this->validateZynthboxTags($id3Tags);
     }
 
-    private function testFileExists($fileTmpPath) {
-        if (!file_exists($fileTmpPath)) {
+    private function testFileExists($fileTmpPath)
+    {
+        if (! file_exists($fileTmpPath)) {
             return ["isValid" => false, "errorString" => "The file does not exist"];
         }
 
         return ["isValid" => true];
     }
 
-    private function testFileName($fileName) {
+    private function testFileName($fileName)
+    {
         if (substr($fileName, -10) !== "sketch.wav") {
             return ["isValid" => false, "errorString" => "The file does not have the expected suffix .sketch.wav"];
         }
@@ -67,7 +72,8 @@ class SketchChecker
         return ["isValid" => true];
     }
 
-    private function testIsWaveFile($fileTmpPath) {
+    private function testIsWaveFile($fileTmpPath)
+    {
         $info = new finfo();
         $mime = $info->file($fileTmpPath, FILEINFO_MIME_TYPE);
         if ($mime != "audio/x-wav") {
@@ -80,7 +86,8 @@ class SketchChecker
         return ["isValid" => true];
     }
 
-    private function validateZynthboxTags($tagFile) {
+    private function validateZynthboxTags($tagFile)
+    {
         $requiredTags = [
             "ZYNTHBOX_BPM",
             "ZYNTHBOX_PATTERN_JSON",
@@ -92,7 +99,7 @@ class SketchChecker
 
         $id3v2Tags = $tagFile['tags']['id3v2']['text'];
         foreach ($requiredTags as $tag) {
-            if (!isset($id3v2Tags[$tag])) {
+            if (! isset($id3v2Tags[$tag])) {
                 return [
                     "isValid"     => false,
                     "errorString" => "This wave file does not contain the $tag tag required to be recognized as a Zynthbox Sketch"
@@ -165,5 +172,4 @@ class SketchChecker
 
         return ["isValid" => true, "suggestedTags" => $suggestedTags];
     }
-
 }

@@ -38,6 +38,22 @@ Change data directories to rewritable
 * data/zsync
 
 
+## Tests
+
+The functional tests in tests/Functional drive a running fileserver over HTTP. They create
+data for a random test owner and remove it with the GDPR owner delete, so they only run when
+OCS_TEST_API_URL names the server. Run them where the server's configs are readable, e.g. in
+the local Docker container:
+
+    docker exec -w /srv/ocs-files/current \
+        -e OCS_TEST_API_URL=http://localhost:8081/api \
+        -e OCS_TEST_CONNECT_TO=localhost:8081:localhost:80 \
+        ocs_files_1 vendor/bin/phpunit
+
+The dev dependencies are needed (composer install without --no-dev). Production installs
+keep using composer install --no-dev.
+
+
 ## Documents
 
 Please see docs/* for more information.

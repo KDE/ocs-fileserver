@@ -23,7 +23,6 @@
 
 class Profiles extends BaseController
 {
-
     public function getIndex()
     {
         $status = 'active';
@@ -31,47 +30,50 @@ class Profiles extends BaseController
         $ownerId = null;
         $search = null; // 3 or more strings
         $ids = null; // Comma-separated list
-        $favoriteIds = array();
+        $favoriteIds = [];
         $sort = 'name';
         $perpage = $this->appConfig->general['perpage'];
         $page = 1;
 
-        if (!empty($this->request->status)) {
+        if (! empty($this->request->status)) {
             $status = $this->request->status;
         }
-        if (!empty($this->request->client_id)) {
+        if (! empty($this->request->client_id)) {
             $clientId = $this->request->client_id;
         }
-        if (!empty($this->request->owner_id)) {
+        if (! empty($this->request->owner_id)) {
             $ownerId = $this->request->owner_id;
         }
-        if (!empty($this->request->search)) {
+        if (! empty($this->request->search)) {
             $search = $this->request->search;
         }
-        if (!empty($this->request->ids)) {
+        if (! empty($this->request->ids)) {
             $ids = $this->request->ids;
         }
-        if (!empty($this->request->client_id)
-            && !empty($this->request->favoritesby)
+        if (
+            ! empty($this->request->client_id)
+            && ! empty($this->request->favoritesby)
         ) {
             $favoriteIds = $this->_getFavoriteIds(
                 $this->request->client_id,
                 $this->request->favoritesby
             );
-            if (!$favoriteIds) {
+            if (! $favoriteIds) {
                 $this->response->setStatus(404);
                 throw new Flooer_Exception('Not found', LOG_NOTICE);
             }
         }
-        if (!empty($this->request->sort)) {
+        if (! empty($this->request->sort)) {
             $sort = $this->request->sort;
         }
-        if (!empty($this->request->perpage)
+        if (
+            ! empty($this->request->perpage)
             && $this->_isValidPerpageNumber($this->request->perpage)
         ) {
             $perpage = $this->request->perpage;
         }
-        if (!empty($this->request->page)
+        if (
+            ! empty($this->request->page)
             && $this->_isValidPageNumber($this->request->page)
         ) {
             $page = $this->request->page;
@@ -89,7 +91,7 @@ class Profiles extends BaseController
             $page
         );
 
-        if (!$profiles) {
+        if (! $profiles) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Not found', LOG_NOTICE);
         }
@@ -101,20 +103,20 @@ class Profiles extends BaseController
     {
         $id = null;
 
-        if (!empty($this->request->id)) {
+        if (! empty($this->request->id)) {
             $id = $this->request->id;
         }
 
         $profile = $this->models->profiles->getProfile($id);
 
-        if (!$profile) {
+        if (! $profile) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Not found', LOG_NOTICE);
         }
 
         $this->_setResponseContent(
             'success',
-            array('profile' => $profile)
+            ['profile' => $profile]
         );
     }
 
@@ -122,7 +124,7 @@ class Profiles extends BaseController
     {
         // Update profile or add new one
 
-        if (!$this->_isAllowedAccess()) {
+        if (! $this->_isAllowedAccess()) {
             $this->response->setStatus(403);
             throw new Flooer_Exception('Forbidden', LOG_NOTICE);
         }
@@ -137,45 +139,45 @@ class Profiles extends BaseController
         $image = null;
         $description = null;
 
-        if (!empty($this->request->client_id)) {
+        if (! empty($this->request->client_id)) {
             $clientId = $this->request->client_id;
         }
-        if (!empty($this->request->owner_id)) {
+        if (! empty($this->request->owner_id)) {
             $ownerId = $this->request->owner_id;
         }
-        if (!empty($this->request->name)) {
+        if (! empty($this->request->name)) {
             $name = mb_substr(strip_tags($this->request->name), 0, 255);
         }
-        if (!empty($this->request->email)) {
+        if (! empty($this->request->email)) {
             $email = $this->request->email;
         }
-        if (!empty($this->request->homepage)) {
+        if (! empty($this->request->homepage)) {
             $homepage = $this->request->homepage;
         }
-        if (!empty($this->request->image)) {
+        if (! empty($this->request->image)) {
             $image = $this->request->image;
         }
         if (isset($this->request->description)) {
             $description = strip_tags($this->request->description);
         }
 
-        $errors = array();
-        if (!$clientId) {
+        $errors = [];
+        if (! $clientId) {
             $errors['client_id'] = 'Required';
         }
-        if (!$ownerId) {
+        if (! $ownerId) {
             $errors['owner_id'] = 'Required';
         }
-        if (!$name) {
+        if (! $name) {
             $errors['name'] = 'Required';
         }
-        if ($email && !$this->_isValidEmail($email)) {
+        if ($email && ! $this->_isValidEmail($email)) {
             $errors['email'] = 'Invalid';
         }
-        if ($homepage && !$this->_isValidUri($homepage)) {
+        if ($homepage && ! $this->_isValidUri($homepage)) {
             $errors['homepage'] = 'Invalid';
         }
-        if ($image && !$this->_isValidUri($image)) {
+        if ($image && ! $this->_isValidUri($image)) {
             $errors['image'] = 'Invalid';
         }
 
@@ -183,10 +185,10 @@ class Profiles extends BaseController
             $this->response->setStatus(400);
             $this->_setResponseContent(
                 'error',
-                array(
+                [
                     'message' => 'Validation error',
                     'errors' => $errors
-                )
+                ]
             );
             return;
         }
@@ -196,17 +198,15 @@ class Profiles extends BaseController
         if ($profile) {
             if ($profile->active) {
                 $id = $profile->id;
-            }
-            else {
+            } else {
                 $this->response->setStatus(403);
                 throw new Flooer_Exception('Forbidden', LOG_NOTICE);
             }
-        }
-        else {
+        } else {
             $id = $this->models->profiles->generateId();
         }
 
-        $this->models->profiles->$id = array(
+        $this->models->profiles->$id = [
             'active' => $active,
             'client_id' => $clientId,
             'owner_id' => $ownerId,
@@ -215,19 +215,19 @@ class Profiles extends BaseController
             'homepage' => $homepage,
             'image' => $image,
             'description' => $description
-        );
+        ];
 
         $profile = $this->models->profiles->getProfile($id);
 
         $this->_setResponseContent(
             'success',
-            array('profile' => $profile)
+            ['profile' => $profile]
         );
     }
 
     public function putProfile()
     {
-        if (!$this->_isAllowedAccess()) {
+        if (! $this->_isAllowedAccess()) {
             $this->response->setStatus(403);
             throw new Flooer_Exception('Forbidden', LOG_NOTICE);
         }
@@ -239,19 +239,19 @@ class Profiles extends BaseController
         $image = null;
         $description = null;
 
-        if (!empty($this->request->id)) {
+        if (! empty($this->request->id)) {
             $id = $this->request->id;
         }
-        if (!empty($this->request->name)) {
+        if (! empty($this->request->name)) {
             $name = mb_substr(strip_tags($this->request->name), 0, 255);
         }
-        if (!empty($this->request->email)) {
+        if (! empty($this->request->email)) {
             $email = $this->request->email;
         }
-        if (!empty($this->request->homepage)) {
+        if (! empty($this->request->homepage)) {
             $homepage = $this->request->homepage;
         }
-        if (!empty($this->request->image)) {
+        if (! empty($this->request->image)) {
             $image = $this->request->image;
         }
         if (isset($this->request->description)) {
@@ -260,16 +260,15 @@ class Profiles extends BaseController
 
         $profile = $this->models->profiles->$id;
 
-        if (!$profile) {
+        if (! $profile) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Not found', LOG_NOTICE);
-        }
-        else if (!$profile->active || $profile->client_id != $this->request->client_id) {
+        } elseif (! $profile->active || $profile->client_id != $this->request->client_id) {
             $this->response->setStatus(403);
             throw new Flooer_Exception('Forbidden', LOG_NOTICE);
         }
 
-        $updata = array();
+        $updata = [];
         if ($name !== null) {
             $updata['name'] = $name;
         }
@@ -292,7 +291,7 @@ class Profiles extends BaseController
 
         $this->_setResponseContent(
             'success',
-            array('profile' => $profile)
+            ['profile' => $profile]
         );
     }
 
@@ -300,31 +299,29 @@ class Profiles extends BaseController
     {
         // Please be care the remove process in Owners::deleteOwner()
 
-        if (!$this->_isAllowedAccess()) {
+        if (! $this->_isAllowedAccess()) {
             $this->response->setStatus(403);
             throw new Flooer_Exception('Forbidden', LOG_NOTICE);
         }
 
         $id = null;
 
-        if (!empty($this->request->id)) {
+        if (! empty($this->request->id)) {
             $id = $this->request->id;
         }
 
         $profile = $this->models->profiles->$id;
 
-        if (!$profile) {
+        if (! $profile) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Not found', LOG_NOTICE);
-        }
-        else if (!$profile->active || $profile->client_id != $this->request->client_id) {
+        } elseif (! $profile->active || $profile->client_id != $this->request->client_id) {
             $this->response->setStatus(403);
             throw new Flooer_Exception('Forbidden', LOG_NOTICE);
         }
 
-        $this->models->profiles->$id = array('active' => 0);
+        $this->models->profiles->$id = ['active' => 0];
 
         $this->_setResponseContent('success');
     }
-
 }

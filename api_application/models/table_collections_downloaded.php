@@ -23,7 +23,6 @@
 
 class table_collections_downloaded extends BaseModel
 {
-
     public function __construct(&$db)
     {
         parent::__construct($db, $db->getTableConfig());
@@ -55,8 +54,7 @@ class table_collections_downloaded extends BaseModel
             . " SET owner_id = :placeholder"
             . " WHERE owner_id = :owner_id";
         $statement = $this->getDb()->prepare($sql);
-        $statement->execute(array(':placeholder' => $deletedOwnerPlaceholder, ':owner_id' => $ownerId));
+        $statement->execute([':placeholder' => $deletedOwnerPlaceholder, ':owner_id' => $ownerId]);
         $statement->closeCursor();
     }
-
 }

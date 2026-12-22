@@ -29,6 +29,8 @@
  * @subpackage  Table
  * @author      Akira Ohgaki <akiraohgaki@gmail.com>
  */
+// Columns are set as properties (PDO::FETCH_CLASS).
+#[\AllowDynamicProperties]
 class Flooer_Db_Table_Rowset
 {
 }

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * file server - part of Opendesktop.org platform project <https://www.opendesktop.org>.
  *
@@ -22,7 +23,6 @@ namespace Ocs\Storage;
 
 class FilesystemAdapter implements AdapterInterface
 {
-
     private object $appConfig;
 
     public function __construct(object $appConfig)
@@ -57,7 +57,7 @@ class FilesystemAdapter implements AdapterInterface
 
     public function prepareCollectionPath(string $collectionName, string $filePath): bool
     {
-        return !is_dir($filePath . DIRECTORY_SEPARATOR . $collectionName) && mkdir($filePath . DIRECTORY_SEPARATOR . $collectionName);
+        return ! is_dir($filePath . DIRECTORY_SEPARATOR . $collectionName) && mkdir($filePath . DIRECTORY_SEPARATOR . $collectionName);
     }
 
     /** Return true if dir exists and is writeable, otherwise it tries to create the path
@@ -68,7 +68,7 @@ class FilesystemAdapter implements AdapterInterface
     public function testAndCreate(string $dir): bool
     {
         if (is_dir($dir)) {
-            if (!is_writable($dir)) {
+            if (! is_writable($dir)) {
                 return chmod($dir, 0755);
             }
 
@@ -93,12 +93,13 @@ class FilesystemAdapter implements AdapterInterface
         return is_file($from);
     }
 
-    public function isDir($from) {
+    public function isDir($from)
+    {
         return is_dir($from);
     }
 
-    public function renameDir($from, $to) {
+    public function renameDir($from, $to)
+    {
         return is_dir($from) && is_dir(dirname($to)) && rename($from, $to);
     }
-
 }

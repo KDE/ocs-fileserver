@@ -75,7 +75,7 @@ class Flooer_Log
      * @param   array $config
      * @return  void
      */
-    public function __construct(array $config = null)
+    public function __construct(?array $config = null)
     {
         if ($config) {
             $this->_config = $config + $this->_config;
@@ -107,7 +107,6 @@ class Flooer_Log
                 && is_dir(dirname($this->_config['file']))
             ) {
                 ini_set('log_errors', 1);
-                ini_set('log_errors_max_len', $this->_config['fileMaxLength']);
                 //ini_set('error_log', $this->_config['file']);
                 $bool = error_log($log, 3, $this->_config['file']);
             }

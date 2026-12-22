@@ -23,7 +23,6 @@
 
 class table_favorites extends BaseModel
 {
-
     public function __construct(&$db)
     {
         parent::__construct($db, $db->getTableConfig());
@@ -41,8 +40,8 @@ class table_favorites extends BaseModel
     public function getFavorites($clientId = null, $userId = null, $ownerId = null, $collectionId = null, $fileId = null, $ids = null, $perpage = 20, $page = 1)
     {
         $statementOption = '';
-        $where = array();
-        $values = array();
+        $where = [];
+        $values = [];
         $offset = 0;
 
         if ($clientId) {
@@ -66,7 +65,7 @@ class table_favorites extends BaseModel
             $values[':file_id'] = $fileId;
         }
         if ($ids) {
-            $_ids = array();
+            $_ids = [];
             foreach (explode(',', $ids) as $id) {
                 $id = trim($id);
                 if ($id) {
@@ -92,7 +91,7 @@ class table_favorites extends BaseModel
             $values
         );
 
-        if (!$favorites) {
+        if (! $favorites) {
             return null;
         }
 
@@ -102,10 +101,10 @@ class table_favorites extends BaseModel
             $page
         );
 
-        return array(
+        return [
             'favorites' => $favorites,
             'pagination' => $pagination
-        );
+        ];
     }
 
     public function getFavoriteOwners($clientId, $userId)
@@ -116,10 +115,10 @@ class table_favorites extends BaseModel
             . ' AND owner_id IS NOT NULL'
             . ' AND collection_id IS NULL'
             . ' AND file_id IS NULL',
-            array(
+            [
                 ':client_id' => $clientId,
                 ':user_id' => $userId
-            )
+            ]
         );
     }
 
@@ -132,11 +131,11 @@ class table_favorites extends BaseModel
             . ' AND collection_id IS NULL'
             . ' AND file_id IS NULL'
             . ' LIMIT 1',
-            array(
+            [
                 ':client_id' => $clientId,
                 ':user_id' => $userId,
                 ':owner_id' => $ownerId
-            )
+            ]
         );
     }
 
@@ -147,10 +146,10 @@ class table_favorites extends BaseModel
             . ' AND user_id = :user_id'
             . ' AND collection_id IS NOT NULL'
             . ' AND file_id IS NULL',
-            array(
+            [
                 ':client_id' => $clientId,
                 ':user_id' => $userId
-            )
+            ]
         );
     }
 
@@ -162,11 +161,11 @@ class table_favorites extends BaseModel
             . ' AND collection_id = :collection_id'
             . ' AND file_id IS NULL'
             . ' LIMIT 1',
-            array(
+            [
                 ':client_id' => $clientId,
                 ':user_id' => $userId,
                 ':collection_id' => $collectionId
-            )
+            ]
         );
     }
 
@@ -176,10 +175,10 @@ class table_favorites extends BaseModel
             'WHERE client_id = :client_id'
             . ' AND user_id = :user_id'
             . ' AND file_id IS NOT NULL',
-            array(
+            [
                 ':client_id' => $clientId,
                 ':user_id' => $userId
-            )
+            ]
         );
     }
 
@@ -190,11 +189,11 @@ class table_favorites extends BaseModel
             . ' AND user_id = :user_id'
             . ' AND file_id = :file_id'
             . ' LIMIT 1',
-            array(
+            [
                 ':client_id' => $clientId,
                 ':user_id' => $userId,
                 ':file_id' => $fileId
-            )
+            ]
         );
     }
 
@@ -213,5 +212,4 @@ class table_favorites extends BaseModel
         unset($this->$fileId);
         $this->setPrimary($primary);
     }
-
 }

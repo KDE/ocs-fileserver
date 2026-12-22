@@ -23,7 +23,6 @@
 
 class External extends BaseController
 {
-
     public function getIndex()
     {
         $this->response->setStatus(403);
@@ -33,38 +32,36 @@ class External extends BaseController
     public function postResource()
     {
         $resource = null;
-        if (!empty($this->request->uri)) {
+        if (! empty($this->request->uri)) {
             $curl = curl_init();
-            curl_setopt_array($curl, array(
+            curl_setopt_array($curl, [
                 CURLOPT_URL => $this->request->uri,
                 CURLOPT_HEADER => false,
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_TIMEOUT => 60
-            ));
+            ]);
             $resource = curl_exec($curl);
-            curl_close($curl);
         }
 
-        if (!$resource) {
+        if (! $resource) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Not found', LOG_NOTICE);
         }
 
         $decodedResource = null;
-        if (!empty($this->request->type)
+        if (
+            ! empty($this->request->type)
             && $this->request->type == 'json'
         ) {
             $decodedResource = json_decode($resource);
-        }
-        else {
+        } else {
             libxml_use_internal_errors(true);
             $decodedResource = simplexml_load_string($resource);
         }
 
         $this->_setResponseContent(
             'success',
-            array('resource' => $decodedResource)
+            ['resource' => $decodedResource]
         );
     }
-
 }

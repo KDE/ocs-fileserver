@@ -23,7 +23,6 @@
 
 class table_profiles extends BaseModel
 {
-
     public function __construct(&$db)
     {
         parent::__construct($db, $db->getTableConfig());
@@ -38,11 +37,11 @@ class table_profiles extends BaseModel
         parent::__set($key, $value);
     }
 
-    public function getProfiles($status = 'active', $clientId = null, $ownerId = null, $search = null, $ids = null, array $favoriteIds = null, $sort = 'name', $perpage = 20, $page = 1)
+    public function getProfiles($status = 'active', $clientId = null, $ownerId = null, $search = null, $ids = null, ?array $favoriteIds = null, $sort = 'name', $perpage = 20, $page = 1)
     {
         $statementOption = '';
-        $where = array();
-        $values = array();
+        $where = [];
+        $values = [];
         $order = 'name ASC';
         $offset = 0;
 
@@ -72,12 +71,12 @@ class table_profiles extends BaseModel
                     $isSearchable = true;
                 }
             }
-            if (!$isSearchable) {
+            if (! $isSearchable) {
                 return null;
             }
         }
         if ($ids) {
-            $_ids = array();
+            $_ids = [];
             foreach (explode(',', $ids) as $id) {
                 $id = trim($id);
                 if ($id) {
@@ -88,10 +87,10 @@ class table_profiles extends BaseModel
                 $where[] = 'id IN (' . implode(',', $_ids) . ')';
             }
         }
-        if (!empty($favoriteIds['ownerIds'])) {
+        if (! empty($favoriteIds['ownerIds'])) {
             $where[] = $this->_convertFavoriteIdsToStatement(
                 $favoriteIds,
-                array('ownerId' => 'owner_id')
+                ['ownerId' => 'owner_id']
             );
         }
 
@@ -113,7 +112,7 @@ class table_profiles extends BaseModel
             $values
         );
 
-        if (!$profiles) {
+        if (! $profiles) {
             return null;
         }
 
@@ -123,10 +122,10 @@ class table_profiles extends BaseModel
             $page
         );
 
-        return array(
+        return [
             'profiles' => $profiles,
             'pagination' => $pagination
-        );
+        ];
     }
 
     public function getProfile($id)
@@ -134,7 +133,7 @@ class table_profiles extends BaseModel
         return $this->fetchRow(
             'WHERE id = :id'
             . ' LIMIT 1',
-            array(':id' => $id)
+            [':id' => $id]
         );
     }
 
@@ -144,11 +143,10 @@ class table_profiles extends BaseModel
             'WHERE client_id = :client_id'
             . ' AND owner_id = :owner_id'
             . ' LIMIT 1',
-            array(
+            [
                 ':client_id' => $clientId,
                 ':owner_id' => $ownerId
-            )
+            ]
         );
     }
-
 }

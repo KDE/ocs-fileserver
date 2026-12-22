@@ -99,7 +99,7 @@ class Flooer_Utility_Validation
      */
     public static function isAlpha($alpha)
     {
-        if (ctype_aplha((string) $alpha)) {
+        if (ctype_alpha((string) $alpha)) {
             return true;
         }
         return false;

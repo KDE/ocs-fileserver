@@ -51,7 +51,7 @@ class Flooer_Gettext
      * @param   array $config
      * @return  void
      */
-    public function __construct(array $config = null)
+    public function __construct(?array $config = null)
     {
         if ($config) {
             $this->_config = $config + $this->_config;
@@ -69,9 +69,7 @@ class Flooer_Gettext
             && $this->_config['baseDir']
             && is_dir($this->_config['baseDir'])
         ) {
-            if (!ini_get('safe_mode')) {
-                @putenv('LANG=' . $this->_config['locale']);
-            }
+            @putenv('LANG=' . $this->_config['locale']);
             setlocale($this->_config['category'], $this->_config['locale']);
             bindtextdomain($this->_config['domain'], $this->_config['baseDir']);
             bind_textdomain_codeset($this->_config['domain'], $this->_config['encoding']);

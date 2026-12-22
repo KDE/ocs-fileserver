@@ -1,4 +1,5 @@
 <?php
+
 /**
  * file server - part of Opendesktop.org platform project <https://www.opendesktop.org>.
  *
@@ -41,5 +42,4 @@ interface AdapterInterface
     public function copyFile($from, $to): bool;
 
     public function isFile($from): bool;
-
 }

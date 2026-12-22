@@ -51,7 +51,7 @@ class Flooer_Exception extends Exception
      * @param   Flooer_Exception|Exception $previous
      * @return  void
      */
-    public function __construct($message = null, $code = 0, $file = null, $line = null, Exception $previous = null)
+    public function __construct($message = null, $code = 0, $file = null, $line = null, ?Exception $previous = null)
     {
         if (version_compare(PHP_VERSION, '5.3.0', '>=')) {
             parent::__construct($message, $code, $previous);
@@ -126,17 +126,39 @@ class Flooer_Exception extends Exception
     }
 
     /**
+     * Messages of warnings that were notices before PHP 8.0
+     * (RFC "Reclassifying engine warnings").
+     *
+     * @var     string
+     */
+    const PROMOTED_NOTICES_PATTERN = '/^(Undefined (array key|variable|property|global variable)|Attempt to read property|Trying to access array offset on|Array to string conversion|Uninitialized string offset)/';
+
+    /**
      * Error handler
+     *
+     * Every reported error becomes a Flooer_Exception, except:
+     * - warnings that were notices before PHP 8.0 are still handled as notices,
+     *   so they only throw when E_NOTICE is reported (as with PHP 7.4);
+     * - deprecations never throw; PHP's own handler logs them if they are reported.
      *
      * @param   int $errno
      * @param   string $errstr
      * @param   string $errfile
      * @param   int $errline
-     * @return  void
+     * @return  bool false to pass the error on to PHP's own handler, true to drop it
      * @throws  Flooer_Exception
      */
     public static function errorHandler($errno, $errstr, $errfile = null, $errline = null)
     {
+        if ($errno & (E_DEPRECATED | E_USER_DEPRECATED)) {
+            return false;
+        }
+        if ($errno === E_WARNING && preg_match(self::PROMOTED_NOTICES_PATTERN, (string)$errstr)) {
+            if (!(error_reporting() & E_NOTICE)) {
+                return true;
+            }
+            $errno = E_NOTICE;
+        }
         throw new self($errstr, self::convertErrorCode($errno), $errfile, $errline);
     }
 
@@ -180,7 +202,6 @@ class Flooer_Exception extends Exception
             E_USER_ERROR => LOG_ERR,
             E_USER_WARNING => LOG_WARNING,
             E_USER_NOTICE => LOG_NOTICE,
-            E_STRICT => LOG_NOTICE,
             E_RECOVERABLE_ERROR => LOG_ERR
         );
         if (version_compare(PHP_VERSION, '5.3.0', '>=')) {

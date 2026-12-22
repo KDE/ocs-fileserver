@@ -79,7 +79,7 @@ class Flooer_Db_Table
      * @param   array $config
      * @return  void
      */
-    public function __construct(Flooer_Db &$db, array $config = null)
+    public function __construct(Flooer_Db &$db, ?array $config = null)
     {
         $this->_db =& $db;
         if ($config) {
@@ -141,19 +141,20 @@ class Flooer_Db_Table
                 $columnValuesSet = implode(',', $columnValues);
                 $sql = "INSERT ";
                 if($this->_config['insertIgnore']) {
-                    $sql .= " IGNORE ";
+                    // SQLite spells MySQL's INSERT IGNORE as INSERT OR IGNORE
+                    $sql .= $this->_db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite' ? " OR IGNORE " : " IGNORE ";
                 }
                 $sql .= " INTO {$this->_config['prefix']}{$this->_config['name']}"
                     . " ($columnNamesSet)"
                     . " VALUES ($columnValuesSet);";
                 $this->_db->addStatementLog($sql);
                 $statement = $this->_db->prepare($sql);
+                if ($statement === false) {
+                    throw new Flooer_Exception(json_encode($this->_db->errorInfo()), LOG_ERR);
+                }
                 $statement->execute($statementValues);
                 if ((int)$statement->errorCode()) {
-                    trigger_error(
-                        "" . json_encode($statement->errorInfo()),
-                        E_USER_ERROR
-                    );
+                    throw new Flooer_Exception(json_encode($statement->errorInfo()), LOG_ERR);
                 }
                 $statement->closeCursor();
             }
@@ -270,7 +271,7 @@ class Flooer_Db_Table
      * @param   array $values
      * @return  Flooer_Db_Table_Row|null
      */
-    public function fetchRow($statementOption = '', array $values = null)
+    public function fetchRow($statementOption = '', ?array $values = null)
     {
         $sql = "SELECT {$this->_config['columns']}"
             . " FROM {$this->_config['prefix']}{$this->_config['name']}"
@@ -297,7 +298,7 @@ class Flooer_Db_Table
      * @param   array $values
      * @return  Flooer_Db_Table_Rowset|null
      */
-    public function fetchRowset($statementOption = '', array $values = null)
+    public function fetchRowset($statementOption = '', ?array $values = null)
     {
         $sql = "SELECT {$this->_config['columns']}"
             . " FROM {$this->_config['prefix']}{$this->_config['name']}"
@@ -328,7 +329,7 @@ class Flooer_Db_Table
      * @param   array $values
      * @return  int|bool
      */
-    public function count($statementOption = '', array $values = null)
+    public function count($statementOption = '', ?array $values = null)
     {
         $sql = "SELECT COUNT(*)"
             . " FROM {$this->_config['prefix']}{$this->_config['name']}"

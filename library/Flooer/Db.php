@@ -77,7 +77,7 @@ class Flooer_Db extends PDO
      * @param   array $config
      * @return  void
      */
-    public function __construct(array $config = null)
+    public function __construct(?array $config = null)
     {
         if ($config) {
             $this->_config = $config + $this->_config;
@@ -90,6 +90,11 @@ class Flooer_Db extends PDO
             $this->_config['driverOptions']
         );
         restore_exception_handler();
+        // PHP 8.0 changed the default to ERRMODE_EXCEPTION. Flooer checks return values and
+        // errorCode() instead (e.g. tableExists() probes with a SELECT), so keep the old default.
+        if (!isset($this->_config['driverOptions'][parent::ATTR_ERRMODE])) {
+            parent::setAttribute(parent::ATTR_ERRMODE, parent::ERRMODE_SILENT);
+        }
         if (!isset($this->_config['driverOptions'][parent::ATTR_STATEMENT_CLASS])) {
             parent::setAttribute(
                 parent::ATTR_STATEMENT_CLASS,

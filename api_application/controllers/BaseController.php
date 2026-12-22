@@ -35,7 +35,6 @@
  */
 class BaseController extends Flooer_Controller
 {
-
     protected function _sendFile($filepath, $filename, $type, $size, $attachment = false, $headeronly = false)
     {
         $rangeBegin = 0;
@@ -62,13 +61,15 @@ class BaseController extends Flooer_Controller
         );
 
         if (isset($this->server->HTTP_RANGE)) {
-            if (preg_match(
-                '/bytes=\h*(\d+)-(\d*)[\D.*]?/i',
-                $this->server->HTTP_RANGE,
-                $matches
-            )) {
+            if (
+                preg_match(
+                    '/bytes=\h*(\d+)-(\d*)[\D.*]?/i',
+                    $this->server->HTTP_RANGE,
+                    $matches
+                )
+            ) {
                 $rangeBegin = (int) $matches[1];
-                if (!empty($matches[2])) {
+                if (! empty($matches[2])) {
                     $rangeEnd = (int) $matches[2];
                 }
             }
@@ -85,7 +86,7 @@ class BaseController extends Flooer_Controller
 
         $this->response->send();
 
-        if (!$headeronly) {
+        if (! $headeronly) {
             if (ob_get_level()) {
                 ob_end_flush();
             }
@@ -94,7 +95,8 @@ class BaseController extends Flooer_Controller
             $end = $rangeEnd + 1;
             $fp = fopen($filepath, 'rb');
             fseek($fp, $cur, 0);
-            while (!feof($fp)
+            while (
+                ! feof($fp)
                 && $cur < $end
                 && connection_status() == 0
             ) {
@@ -113,31 +115,31 @@ class BaseController extends Flooer_Controller
         exit;
     }
 
-    protected function _setResponseContent($status, array $data = null)
+    protected function _setResponseContent($status, ?array $data = null)
     {
         $status = strtolower($status);
-        if (!in_array($status, array('success', 'error', 'failure'))) {
+        if (! in_array($status, ['success', 'error', 'failure'])) {
             $status = 'unknown';
         }
 
-        $content = array('status' => $status);
+        $content = ['status' => $status];
         if ($data) {
             $content += $data;
         }
 
         $format = $this->appConfig->general['format'];
-        if (!empty($this->request->format)) {
+        if (! empty($this->request->format)) {
             $format = $this->request->format;
         }
 
-        if (!empty($this->request->ignore_status_code)) {
+        if (! empty($this->request->ignore_status_code)) {
             $this->response->setStatus(200);
         }
 
         switch (strtolower($format)) {
             case 'json':
                 $this->view->content = json_encode($content);
-                if (!empty($this->request->callback)) {
+                if (! empty($this->request->callback)) {
                     $this->view->jsonpCallback = htmlspecialchars(
                         $this->request->callback,
                         ENT_QUOTES
@@ -156,16 +158,16 @@ class BaseController extends Flooer_Controller
         }
     }
 
-    protected function _convertXmlDom($values, $tagName = 'data', DOMNode &$dom = null, DOMElement &$element = null)
+    protected function _convertXmlDom($values, $tagName = 'data', ?DOMNode &$dom = null, ?DOMElement &$element = null)
     {
-        if (!$dom) {
+        if (! $dom) {
             $dom = new DomDocument(
                 '1.0',
                 $this->dispatch->getApplication()->getConfig('encoding')
             );
         }
 
-        if (!$element) {
+        if (! $element) {
             $element = $dom->appendChild($dom->createElement($tagName));
         }
 
@@ -177,9 +179,8 @@ class BaseController extends Flooer_Controller
                 $childElement = $element->appendChild($dom->createElement($key));
                 $this->_convertXmlDom($value, $key, $dom, $childElement);
             }
-        }
-        else {
-            $element->appendChild($dom->createTextNode($values));
+        } else {
+            $element->appendChild($dom->createTextNode((string)$values));
         }
 
         return $dom;
@@ -194,15 +195,18 @@ class BaseController extends Flooer_Controller
         return '';
     }
 
-    protected function _isAllowedAccess(): bool {
-        $this->logWithRequestId(__METHOD__ . " - {$this->request->client_id}; {$this->request->secret}");
-        if (!empty($this->request->client_id)
-            && !empty($this->request->secret)
+    protected function _isAllowedAccess(): bool
+    {
+        // Never log the secret (neither the sent one nor the configured one).
+        $this->logWithRequestId(__METHOD__ . " - {$this->request->client_id}");
+        if (
+            ! empty($this->request->client_id)
+            && ! empty($this->request->secret)
         ) {
             $clients = parse_ini_file('configs/clients.ini', true);
-            $this->logWithRequestId(__METHOD__ . " - {$this->request->client_id}; " . print_r($clients[$this->request->client_id], true));
-            if (isset($clients[$this->request->client_id])
-                && $clients[$this->request->client_id]['secret'] === $this->request->secret
+            if (
+                isset($clients[$this->request->client_id])
+                && hash_equals((string)$clients[$this->request->client_id]['secret'], (string)$this->request->secret)
             ) {
                 $this->logWithRequestId(__METHOD__ . " - return true");
                 return true;
@@ -212,16 +216,20 @@ class BaseController extends Flooer_Controller
         return false;
     }
 
-    protected function _isValidUri($uri): bool {
+    protected function _isValidUri($uri): bool
+    {
         return Flooer_Utility_Validation::isUri($uri);
     }
 
-    protected function _isValidEmail($email): bool {
+    protected function _isValidEmail($email): bool
+    {
         return Flooer_Utility_Validation::isEmail($email);
     }
 
-    protected function _isValidPerpageNumber($number): bool {
-        if (Flooer_Utility_Validation::isDigit($number)
+    protected function _isValidPerpageNumber($number): bool
+    {
+        if (
+            Flooer_Utility_Validation::isDigit($number)
             && $number > 0
             && $number <= $this->appConfig->general['perpageMax']
         ) {
@@ -230,22 +238,24 @@ class BaseController extends Flooer_Controller
         return false;
     }
 
-    protected function _isValidPageNumber($number): bool {
+    protected function _isValidPageNumber($number): bool
+    {
         if (Flooer_Utility_Validation::isDigit($number) && $number > 0) {
             return true;
         }
         return false;
     }
 
-    protected function _getFavoriteIds($clientId, $userId): array {
-        $ids = array();
+    protected function _getFavoriteIds($clientId, $userId): array
+    {
+        $ids = [];
 
         $favoriteOwners = $this->models->favorites->getFavoriteOwners(
             $clientId,
             $userId
         );
         if ($favoriteOwners) {
-            $ids['ownerIds'] = array();
+            $ids['ownerIds'] = [];
             foreach ($favoriteOwners as $favoriteOwner) {
                 $ids['ownerIds'][] = $favoriteOwner->owner_id;
             }
@@ -256,7 +266,7 @@ class BaseController extends Flooer_Controller
             $userId
         );
         if ($favoriteCollections) {
-            $ids['collectionIds'] = array();
+            $ids['collectionIds'] = [];
             foreach ($favoriteCollections as $favoriteCollection) {
                 $ids['collectionIds'][] = $favoriteCollection->collection_id;
             }
@@ -267,7 +277,7 @@ class BaseController extends Flooer_Controller
             $userId
         );
         if ($favoriteFiles) {
-            $ids['fileIds'] = array();
+            $ids['fileIds'] = [];
             foreach ($favoriteFiles as $favoriteFile) {
                 $ids['fileIds'][] = $favoriteFile->file_id;
             }
@@ -280,22 +290,42 @@ class BaseController extends Flooer_Controller
     {
         exec('tar'
             . ' -czf "' . $archive . '"'
-            . ' "' . $source . '"'
-        );
+            . ' "' . $source . '"');
     }
 
-    protected function _generateZsync($source, $zsync, $uri)
+    /**
+     * Writes the zsync control file for a file.
+     *
+     * @param string $source path of the file
+     * @param string $zsync  path of the control file to write
+     * @param string $uri    URL of the file relative to the control file, stored in it
+     *
+     * @return bool false if zsyncmake failed; no control file is left then
+     */
+    protected function _generateZsync(string $source, string $zsync, string $uri): bool
     {
-        exec('zsyncmake'
-            . ' -u "' . $uri . '"'
-            . ' -o "' . $zsync . '"'
-            . ' "' . $source . '"'
-        );
+        $command = 'zsyncmake'
+            . ' -u ' . escapeshellarg($uri)
+            . ' -o ' . escapeshellarg($zsync)
+            . ' ' . escapeshellarg($source)
+            . ' 2>&1';
+        exec($command, $output, $exitCode);
+        if ($exitCode !== 0) {
+            $this->logWithRequestId(__METHOD__ . " - zsyncmake failed (exit $exitCode): " . implode(' ', $output), LOG_ERR);
+            if (is_file($zsync)) {
+                unlink($zsync);
+            }
+
+            return false;
+        }
+
+        return true;
     }
 
-    protected function _detectLinkInTags($tagsString): string {
+    protected function _detectLinkInTags($tagsString): string
+    {
         $link = '';
-        $tags = explode(',', $tagsString);
+        $tags = explode(',', (string)$tagsString);
         foreach ($tags as $tag) {
             $tag = trim($tag);
             if (strpos($tag, 'link##') === 0) {
@@ -308,7 +338,7 @@ class BaseController extends Flooer_Controller
 
     protected function _detectMimeTypeFromUri($uri)
     {
-        $mimeTypes = array(
+        $mimeTypes = [
           'txt'  => 'text/plain',
           'htm'  => 'text/html',
           'html' => 'text/html',
@@ -366,15 +396,14 @@ class BaseController extends Flooer_Controller
           // open office
           'odt'  => 'application/vnd.oasis.opendocument.text',
           'ods'  => 'application/vnd.oasis.opendocument.spreadsheet'
-        );
+        ];
 
         $uriParts = explode('.', $uri);
         $ext = strtolower(array_pop($uriParts));
 
         if (array_key_exists($ext, $mimeTypes)) {
             return $mimeTypes[$ext];
-        }
-        else {
+        } else {
             $ch = curl_init($uri);
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
             curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
@@ -388,10 +417,11 @@ class BaseController extends Flooer_Controller
     protected function _detectFilesizeFromUri($uri)
     {
         static $regex = '/^Content-Length: *+\K\d++$/im';
-        if (!$fp = @fopen($uri, 'rb')) {
+        if (! $fp = @fopen($uri, 'rb')) {
             return false;
         }
-        if (isset($http_response_header)
+        if (
+            isset($http_response_header)
             && preg_match($regex, implode("\n", $http_response_header), $matches)
         ) {
             return (int)$matches[0] > 0 ? (int)$matches[0] : 1;
@@ -399,17 +429,17 @@ class BaseController extends Flooer_Controller
         return strlen(stream_get_contents($fp));
     }
 
-    protected function getRemoteFileInfo($url): array {
+    protected function getRemoteFileInfo($url): array
+    {
         $ch = curl_init($url);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, TRUE);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-        curl_setopt($ch, CURLOPT_HEADER, TRUE);
-        curl_setopt($ch, CURLOPT_NOBODY, TRUE);
+        curl_setopt($ch, CURLOPT_HEADER, true);
+        curl_setopt($ch, CURLOPT_NOBODY, true);
         $data = curl_exec($ch);
         $fileSize = curl_getinfo($ch, CURLINFO_CONTENT_LENGTH_DOWNLOAD);
         $fileType = curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
         $httpResponseCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
 
         return [
             'fileExists' => (int)$httpResponseCode == 200,
@@ -418,52 +448,64 @@ class BaseController extends Flooer_Controller
         ];
     }
 
-    protected function getHost(): string {
+    protected function getHost(): string
+    {
         $host = isset($_SERVER['HTTP_X_FORWARDED_HOST']) ? $_SERVER['HTTP_X_FORWARDED_HOST'] : (isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : null);
         $host = isset($host) ? $host : $_SERVER['SERVER_NAME'];
 
-        return mb_strimwidth($host,0,255);
+        return mb_strimwidth($host, 0, 255);
     }
 
-    protected function getScheme(): string {
+    protected function getScheme(): string
+    {
         $scheme = isset($_SERVER['HTTP_X_FORWARDED_PROTO']) ? $_SERVER['HTTP_X_FORWARDED_PROTO'] : null;
         $scheme = isset($scheme) ? $scheme : (isset($_SERVER['REQUEST_SCHEME']) ? $_SERVER['REQUEST_SCHEME'] : null);
         $scheme = isset($scheme) ? $scheme : (isset($_SERVER['HTTPS']) ? $_SERVER['HTTPS'] : null);
-        $scheme = isset($scheme) ? $scheme : (isset($_SERVER['SERVER_PORT']) AND $_SERVER['SERVER_PORT'] == '443' ? 'https' : 'http');
+        $scheme = isset($scheme) ? $scheme : (isset($_SERVER['SERVER_PORT']) and $_SERVER['SERVER_PORT'] == '443' ? 'https' : 'http');
 
-        return mb_strimwidth($scheme,0,5);
+        return mb_strimwidth($scheme, 0, 5);
     }
 
-    protected function getRemoteIpAddress(): string {
+    protected function getRemoteIpAddress(): string
+    {
         $ip = isset($_SERVER['HTTP_X_FORWARDED_FOR']) ? explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']) : $_SERVER['REMOTE_ADDR'];
 
         if (is_array($ip)) {
-            return mb_strimwidth($ip[0],0,39);
+            return mb_strimwidth($ip[0], 0, 39);
         }
 
         if (false === filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 | FILTER_FLAG_IPV6 | FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
             return '0.0.0.0';
         }
-        return mb_strimwidth($ip,0,39);
+        return mb_strimwidth($ip, 0, 39);
     }
 
-    protected function getRequestId(): string {
+    protected function getRequestId(): string
+    {
         $request_id = $_SERVER['UNIQUE_ID'] ?? ($_SERVER['HTTP_X_REQUEST_ID'] ?? null);
 
         return mb_strimwidth($request_id, 0, 25);
     }
 
-    protected function logWithRequestId($message, $priority = null): bool {
+    protected function logWithRequestId($message, $priority = null): bool
+    {
         return $this->log->log($message . "; request id: {$this->getRequestId()}", $priority);
     }
 
-    protected function _generateWaveForm($src, $target): int {
-        $output = [];
-        $code = 0;
-        $command = "/bin/bash -c 'audiowaveform -i $src -o $target -z 256 -b 16'";
-        $this->log->log(__METHOD__ . " :: system($command)");
-        $output = system($command, $code);
-        $this->log->log(__METHOD__ . ' :: ' . $output . '(' . $code . ')');
+    /**
+     * Writes the waveform JSON of an audio file with audiowaveform.
+     *
+     * @return int exit code of audiowaveform
+     */
+    protected function _generateWaveForm(string $src, string $target): int
+    {
+        $command = 'audiowaveform'
+            . ' -i ' . escapeshellarg($src)
+            . ' -o ' . escapeshellarg($target)
+            . ' -z 256 -b 16 2>&1';
+        $this->log->log(__METHOD__ . " :: exec($command)");
+        exec($command, $output, $code);
+        $this->log->log(__METHOD__ . ' :: ' . implode(' ', $output) . '(' . $code . ')');
 
         return $code;
     }

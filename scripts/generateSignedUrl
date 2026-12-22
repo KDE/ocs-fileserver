@@ -8,13 +8,17 @@ error_reporting(E_ALL);
 $_SERVER['HTTP_HOST'] = 'localhost';
 
 defined('APPLICATION_ENV') || define('APPLICATION_ENV', (getenv('APPLICATION_ENV') ? getenv('APPLICATION_ENV') : 'production'));
-
 defined('APPLICATION_LIB') || define('APPLICATION_LIB', realpath(dirname(__FILE__) . '/../library'));
+defined('URL_SIGN_SECRET') || define('URL_SIGN_SECRET', (getenv('URL_SIGN_SECRET') ? getenv('URL_SIGN_SECRET') : ''));
 
 chdir(dirname(__DIR__));
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-echo \Ocs\Url\UrlSigner::getSignedUrl($argv[1], 'Hhbd69bkD65Smb/g&dhKaaQmvbh9bhD4801Nhdwl');
+try {
+    echo \Ocs\Url\UrlSigner::getSignedUrl($argv[1], URL_SIGN_SECRET);
+} catch (Exception $e) {
+    echo $e->getMessage();
+}
 
 exit();

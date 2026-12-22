@@ -1,6 +1,4 @@
 <?php
-/** @noinspection PhpUnused */
-/** @noinspection PhpUndefinedFieldInspection */
 
 use Aws\Credentials\Credentials;
 use Aws\S3\S3Client;
@@ -30,15 +28,14 @@ use Ocs\Url\UrlSigner;
  **/
 class Files extends BaseController
 {
-
-    const MIN_TIME = 60; // window unit (1 min) for the coarse per-IP safety net
+    public const MIN_TIME = 60; // window unit (1 min) for the coarse per-IP safety net
 
     // --- Download link verification / rate limiting ---
     // Defaults; override via the [download] section in application.ini.
-    const MAX_LINK_AGE = 172800;      // 48h – hard cap on token age (recency proof, kills old shared links)
-    const ACTIVATION_WINDOW = 900;    // 15 min – "click clock": starts on the FIRST click, not at render time
-    const MAX_SERVES_PER_TOKEN = 3;   // serves allowed per token within the window (resume/retry/mirror)
-    const IP_SAFETY_LIMIT = 60;       // coarse per-IP requests/min, NAT-tolerant net against bulk scraping
+    public const MAX_LINK_AGE = 172800;      // 48h – hard cap on token age (recency proof, kills old shared links)
+    public const ACTIVATION_WINDOW = 900;    // 15 min – "click clock": starts on the FIRST click, not at render time
+    public const MAX_SERVES_PER_TOKEN = 3;   // serves allowed per token within the window (resume/retry/mirror)
+    public const IP_SAFETY_LIMIT = 60;       // coarse per-IP requests/min, NAT-tolerant net against bulk scraping
 
     /**
      * @throws Flooer_Exception
@@ -61,29 +58,29 @@ class Files extends BaseController
         $contentId = null;
         $search = null; // 3 or more strings
         $ids = null; // Comma-separated list
-        $favoriteIds = array();
+        $favoriteIds = [];
         $downloadedTimeperiodBegin = null; // Datetime format
         $downloadedTimeperiodEnd = null; // Datetime format
         $sort = 'name';
         $perpage = $this->appConfig->general['perpage'];
         $page = 1;
 
-        if (!empty($this->request->origin_id)) {
+        if (! empty($this->request->origin_id)) {
             $originId = $this->request->origin_id;
         }
-        if (!empty($this->request->status)) {
+        if (! empty($this->request->status)) {
             $status = $this->request->status;
         }
-        if (!empty($this->request->client_id)) {
+        if (! empty($this->request->client_id)) {
             $clientId = $this->request->client_id;
         }
-        if (!empty($this->request->owner_id)) {
+        if (! empty($this->request->owner_id)) {
             $ownerId = $this->request->owner_id;
         }
-        if (!empty($this->request->collection_id)) {
+        if (! empty($this->request->collection_id)) {
             $collectionId = $this->request->collection_id;
         }
-        if (!empty($this->request->collection_status)) {
+        if (! empty($this->request->collection_status)) {
             $collectionStatus = $this->request->collection_status;
         }
         if (isset($this->request->collection_category)) {
@@ -95,7 +92,7 @@ class Files extends BaseController
         if (isset($this->request->collection_content_id)) {
             $collectionContentId = $this->request->collection_content_id;
         }
-        if (!empty($this->request->types)) {
+        if (! empty($this->request->types)) {
             $types = $this->request->types;
         }
         if (isset($this->request->category)) {
@@ -104,44 +101,44 @@ class Files extends BaseController
         if (isset($this->request->tags)) {
             $tags = $this->request->tags;
         }
-        if (!empty($this->request->ocs_compatibility)) {
+        if (! empty($this->request->ocs_compatibility)) {
             $ocsCompatibility = $this->request->ocs_compatibility;
         }
         if (isset($this->request->content_id)) {
             $contentId = $this->request->content_id;
         }
-        if (!empty($this->request->search)) {
+        if (! empty($this->request->search)) {
             $search = $this->request->search;
         }
-        if (!empty($this->request->ids)) {
+        if (! empty($this->request->ids)) {
             $ids = $this->request->ids;
         }
-        if (!empty($this->request->client_id) && !empty($this->request->favoritesby)) {
+        if (! empty($this->request->client_id) && ! empty($this->request->favoritesby)) {
             $favoriteIds = $this->_getFavoriteIds($this->request->client_id, $this->request->favoritesby);
-            if (!$favoriteIds) {
+            if (! $favoriteIds) {
                 $this->response->setStatus(404);
                 throw new Flooer_Exception('Not found', LOG_NOTICE);
             }
         }
-        if (!empty($this->request->downloaded_timeperiod_begin)) {
+        if (! empty($this->request->downloaded_timeperiod_begin)) {
             $downloadedTimeperiodBegin = $this->request->downloaded_timeperiod_begin;
         }
-        if (!empty($this->request->downloaded_timeperiod_end)) {
+        if (! empty($this->request->downloaded_timeperiod_end)) {
             $downloadedTimeperiodEnd = $this->request->downloaded_timeperiod_end;
         }
-        if (!empty($this->request->sort)) {
+        if (! empty($this->request->sort)) {
             $sort = $this->request->sort;
         }
-        if (!empty($this->request->perpage) && $this->_isValidPerpageNumber($this->request->perpage)) {
+        if (! empty($this->request->perpage) && $this->_isValidPerpageNumber($this->request->perpage)) {
             $perpage = $this->request->perpage;
         }
-        if (!empty($this->request->page) && $this->_isValidPageNumber($this->request->page)) {
+        if (! empty($this->request->page) && $this->_isValidPageNumber($this->request->page)) {
             $page = $this->request->page;
         }
 
         $files = $this->models->files->getFiles($originId, $status, $clientId, $ownerId, $collectionId, $collectionStatus, $collectionCategory, $collectionTags, $collectionContentId, $types, $category, $tags, $ocsCompatibility, $contentId, $search, $ids, $favoriteIds, $downloadedTimeperiodBegin, $downloadedTimeperiodEnd, $sort, $perpage, $page);
 
-        if (!$files) {
+        if (! $files) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Not found', LOG_NOTICE);
         }
@@ -156,18 +153,18 @@ class Files extends BaseController
     {
         $id = null;
 
-        if (!empty($this->request->id)) {
+        if (! empty($this->request->id)) {
             $id = $this->request->id;
         }
 
         $file = $this->models->files->getFile($id);
 
-        if (!$file) {
+        if (! $file) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Not found', LOG_NOTICE);
         }
 
-        $this->_setResponseContent('success', array('file' => $file));
+        $this->_setResponseContent('success', ['file' => $file]);
     }
 
     /**
@@ -178,7 +175,7 @@ class Files extends BaseController
      */
     protected function testFileUpload($element_name, &$error_message): bool
     {
-        if (!isset($_FILES[$element_name])) {
+        if (! isset($_FILES[$element_name])) {
             $error_message = "No file upload with name '$element_name' in request.";
 
             return false;
@@ -232,17 +229,18 @@ class Files extends BaseController
     /**
      * @throws Flooer_Exception
      */
-    public function postFile() {
-        if (!$this->_isAllowedAccess()) {
+    public function postFile()
+    {
+        if (! $this->_isAllowedAccess()) {
             $this->response->setStatus(403);
             throw new Flooer_Exception('Forbidden', LOG_NOTICE);
         }
 
-        $errors = array();
-        if (!$this->request->client_id) {
+        $errors = [];
+        if (! $this->request->client_id) {
             $errors['client_id'] = 'Required';
         }
-        if (!$this->request->owner_id) {
+        if (! $this->request->owner_id) {
             $errors['owner_id'] = 'Required';
         }
         /*
@@ -254,27 +252,27 @@ class Files extends BaseController
         }
         */
         // for hive files importing (Deprecated) ----------
-        if (!isset($_FILES['file']) && !isset($this->request->local_file_path)) {
+        if (! isset($_FILES['file']) && ! isset($this->request->local_file_path)) {
             $errors['file'] = 'Required';
         }
-        if (isset($_FILES['file']) && !empty($_FILES['file']['error'])) { // 0 = UPLOAD_ERR_OK
+        if (isset($_FILES['file']) && ! empty($_FILES['file']['error'])) { // 0 = UPLOAD_ERR_OK
             $errors['file'] = $_FILES['file']['error'];
         }
         // ------------------------------------------------
 
         if ($errors) {
             $this->response->setStatus(400);
-            $this->_setResponseContent('error', array(
+            $this->_setResponseContent('error', [
                 'message' => 'Validation error',
                 'errors'  => $errors,
-            ));
+            ]);
 
             return;
         }
 
         $file = $this->processFileUpload();
 
-        $this->_setResponseContent('success', array('file' => $file));
+        $this->_setResponseContent('success', ['file' => $file]);
     }
 
     /**
@@ -304,44 +302,43 @@ class Files extends BaseController
 
         $downloadedCount = 0; // for hive files importing (Deprecated)
 
-        if (!empty($this->request->client_id)) {
+        if (! empty($this->request->client_id)) {
             $clientId = $this->request->client_id;
         }
-        if (!empty($this->request->owner_id)) {
+        if (! empty($this->request->owner_id)) {
             $ownerId = $this->request->owner_id;
         }
-        if (!empty($this->request->collection_id)) {
+        if (! empty($this->request->collection_id)) {
             $collectionId = $this->request->collection_id;
         }
         if (isset($this->request->tags)) {
             $tags = strip_tags($this->request->tags);
         }
         if (isset($_FILES['file'])) {
-            if (!empty($_FILES['file']['name'])) {
+            if (! empty($_FILES['file']['name'])) {
                 //$name = mb_substr(strip_tags(basename($_FILES['file']['name'])), 0, 200);
                 $filter = new Filename(['beautify' => true]);
                 $name = $filter->filter(basename($_FILES['file']['name']));
             }
-            if (!empty($_FILES['file']['tmp_name'])) {
+            if (! empty($_FILES['file']['tmp_name'])) {
                 $info = new finfo(FILEINFO_MIME_TYPE);
                 $type = $info->file($_FILES['file']['tmp_name']);
-                if (!$type) {
+                if (! $type) {
                     $type = 'application/octet-stream';
                 }
                 $md5sum = md5_file($_FILES['file']['tmp_name']);
             }
-            if (!empty($_FILES['file']['size'])) {
+            if (! empty($_FILES['file']['size'])) {
                 $size = $_FILES['file']['size'];
             }
-        }
-        else { // alternative application path when user uploads an url
+        } else { // alternative application path when user uploads an url
             if (isset($this->request->local_file_path)) {
-                if (!empty($this->request->local_file_path)) {
+                if (! empty($this->request->local_file_path)) {
                     // $name = mb_substr(strip_tags(basename($this->request->local_file_path)), 0, 200);
                     $filter = new Filename(['beautify' => true]);
                     $name = $filter->filter(basename($this->request->local_file_path));
                     $externalUri = $this->_detectLinkInTags($tags);
-                    if ($name == 'empty' && !empty($externalUri)) {
+                    if ($name == 'empty' && ! empty($externalUri)) {
                         $fileAttribs = $this->getRemoteFileInfo($externalUri);
                         $size = isset($fileAttribs['fileSize']) ? (int)$fileAttribs['fileSize'] : 0;
                         $this->logWithRequestId(__METHOD__ . " - file size detected: $size");
@@ -357,20 +354,20 @@ class Files extends BaseController
                     } else {
                         $info = new finfo(FILEINFO_MIME_TYPE);
                         $type = $info->file($this->request->local_file_path);
-                        if (!$type) {
+                        if (! $type) {
                             $type = 'application/octet-stream';
                         }
                         $size = filesize($this->request->local_file_path);
                     }
                 }
-                if (!empty($this->request->local_file_name)) {
+                if (! empty($this->request->local_file_name)) {
                     //$name = mb_substr(strip_tags(basename($this->request->local_file_name)), 0, 200);
                     $filter = new Filename(['beautify' => true]);
                     $name = $filter->filter(basename($this->request->local_file_name));
                 }
             }
         }
-        if (!empty($this->request->title)) {
+        if (! empty($this->request->title)) {
             $title = mb_substr(strip_tags($this->request->title), 0, 200);
         }
         if (isset($this->request->description)) {
@@ -394,11 +391,11 @@ class Files extends BaseController
         if (isset($this->request->content_id)) {
             $contentId = $this->request->content_id;
         }
-        if (!empty($this->request->content_page)) {
+        if (! empty($this->request->content_page)) {
             $contentPage = $this->request->content_page;
         }
         // for hive files importing (Deprecated) ----------
-        if (!empty($this->request->downloaded_count)) {
+        if (! empty($this->request->downloaded_count)) {
             $downloadedCount = intval($this->request->downloaded_count);
         }
         // ------------------------------------------------
@@ -412,7 +409,7 @@ class Files extends BaseController
         if ($this->isZynthboxFile((array)$_FILES['file'], $type, $id3Tags)) {
             $sketchChecker = new Zynthbox\SketchChecker();
             $result = $sketchChecker->validate($_FILES['file']['tmp_name'], $_FILES['file']['name'], $id3Tags);
-            if (!$result['isValid']) {
+            if (! $result['isValid']) {
                 $this->response->setStatus(400);
                 throw new Flooer_Exception($result['errorString'], LOG_ERR);
             }
@@ -426,18 +423,18 @@ class Files extends BaseController
 
         // Prepare to append the file to collection
         $collectionName = null;
-        $collectionData = array();
+        $collectionData = [];
         if ($collectionId) {
             // Get specified collection and check owner and client
             $collection = $this->models->collections->$collectionId;
-            if (!$collection || $collection->client_id != $clientId || $collection->owner_id != $ownerId) {
+            if (! $collection || $collection->client_id != $clientId || $collection->owner_id != $ownerId) {
                 $this->response->setStatus(403);
                 throw new Flooer_Exception('Forbidden', LOG_NOTICE);
             }
             $collectionName = $collection->name;
             // add file count and size
-            $collectionData = array('files' => $collection->files + 1,
-                                    'size'  => $collection->size + $size,);
+            $collectionData = ['files' => $collection->files + 1,
+                                    'size'  => $collection->size + $size,];
         } else {
             // Prepare new collection
             $collectionId = $this->models->collections->generateId();
@@ -452,11 +449,11 @@ class Files extends BaseController
             $collectionContentPage = null;
 
             $collectionPath = $this->appConfig->general['filesDir'] . DIRECTORY_SEPARATOR . $collectionName;
-            if (!$fileSystemAdapter->testAndCreate($collectionPath)) {
+            if (! $fileSystemAdapter->testAndCreate($collectionPath)) {
                 $this->response->setStatus(500);
                 throw new Flooer_Exception('Failed to create new collection path: ' . $collectionPath, LOG_ALERT);
             }
-            $collectionData = array('active'       => $collectionActive,
+            $collectionData = ['active'       => $collectionActive,
                                     'client_id'    => $clientId,
                                     'owner_id'     => $ownerId,
                                     'name'         => $collectionName,
@@ -468,33 +465,33 @@ class Files extends BaseController
                                     'tags'         => $collectionTags,
                                     'version'      => $collectionVersion,
                                     'content_id'   => $collectionContentId,
-                                    'content_page' => $collectionContentPage,);
+                                    'content_page' => $collectionContentPage,];
         }
 
         $id = $this->models->files->generateId();
         $originId = $id;
         $collectionPath = $this->appConfig->general['filesDir'] . DIRECTORY_SEPARATOR . $collectionName;
         $name = $fileSystemAdapter->fixFilename($name, $collectionPath);
-        if (!$title) {
+        if (! $title) {
             $title = mb_substr(strip_tags($name), 0, 200);
         }
 
         // Save the uploaded file
         $pathFile = $collectionPath . DIRECTORY_SEPARATOR . $name;
         $this->logWithRequestId(__METHOD__ . ' - check general storage path exists: ' . $collectionPath . ' :: ' . (is_dir($collectionPath) ? 'true' : 'false'));
-        if (empty($this->request->local_file_path) && !$fileSystemAdapter->moveUploadedFile($_FILES['file']['tmp_name'], $pathFile)) {
+        if (empty($this->request->local_file_path) && ! $fileSystemAdapter->moveUploadedFile($_FILES['file']['tmp_name'], $pathFile)) {
             $this->response->setStatus(500);
             throw new Flooer_Exception('Failed to save the file: ' . $_FILES['file']['tmp_name'] . ' --> ' . $pathFile, LOG_ALERT);
         }
-        if (!empty($this->request->local_file_path) && !$fileSystemAdapter->copyFile($this->appConfig->general['filesDir'] . '/empty', $pathFile)) {
+        if (! empty($this->request->local_file_path) && ! $fileSystemAdapter->copyFile($this->appConfig->general['filesDir'] . '/empty', $pathFile)) {
             $this->response->setStatus(500);
-            throw new Flooer_Exception('Failed to copy the empty dummy file ('.$this->appConfig->general['filesDir'] . '/empty'.') to destination: ' . $pathFile, LOG_ALERT);
+            throw new Flooer_Exception('Failed to copy the empty dummy file (' . $this->appConfig->general['filesDir'] . '/empty' . ') to destination: ' . $pathFile, LOG_ALERT);
         }
         // Add/Update the collection
         $this->models->collections->$collectionId = $collectionData;
 
         // Add the file
-        $this->models->files->$id = array('origin_id'        => $originId,
+        $this->models->files->$id = ['origin_id'        => $originId,
                                           'active'           => $active,
                                           'client_id'        => $clientId,
                                           'owner_id'         => $ownerId,
@@ -511,7 +508,7 @@ class Files extends BaseController
                                           'ocs_compatible'   => $ocsCompatible,
                                           'content_id'       => $contentId,
                                           'content_page'     => $contentPage,
-                                          'downloaded_count' => $downloadedCount);
+                                          'downloaded_count' => $downloadedCount];
 
         // Add the media
         if ($id3Tags) {
@@ -542,10 +539,10 @@ class Files extends BaseController
             $artistName = mb_substr(strip_tags($id3Tags['comments']['artist'][0]), 0, 255);
         }
         $artistId = $this->models->media_artists->getId($clientId, $artistName);
-        if (!$artistId) {
+        if (! $artistId) {
             $artistId = $this->models->media_artists->generateId();
-            $this->models->media_artists->$artistId = array('client_id' => $clientId,
-                                                            'name'      => $artistName,);
+            $this->models->media_artists->$artistId = ['client_id' => $clientId,
+                                                            'name'      => $artistName,];
         }
 
         // Get album id or add new one
@@ -554,14 +551,14 @@ class Files extends BaseController
             $albumName = mb_substr(strip_tags($id3Tags['comments']['album'][0]), 0, 255);
         }
         $albumId = $this->models->media->getAlbumId($clientId, $artistName, $albumName);
-        if (!$albumId) {
+        if (! $albumId) {
             $albumId = $this->models->media_albums->generateId();
-            $this->models->media_albums->$albumId = array('client_id' => $clientId,
-                                                          'name'      => $albumName,);
+            $this->models->media_albums->$albumId = ['client_id' => $clientId,
+                                                          'name'      => $albumName,];
         }
 
         // Add the media
-        $mediaData = array('client_id'        => $clientId,
+        $mediaData = ['client_id'        => $clientId,
                            'owner_id'         => $ownerId,
                            'collection_id'    => $collectionId,
                            'file_id'          => $fileId,
@@ -573,26 +570,26 @@ class Files extends BaseController
                            'creationdate'     => null,
                            'bitrate'          => 0,
                            'playtime_seconds' => 0,
-                           'playtime_string'  => 0,);
+                           'playtime_string'  => 0,];
         if (isset($id3Tags['comments']['title'][0]) && $id3Tags['comments']['title'][0] != '') {
             $mediaData['title'] = mb_substr(strip_tags($id3Tags['comments']['title'][0]), 0, 255);
         }
-        if (!empty($id3Tags['comments']['genre'][0])) {
+        if (! empty($id3Tags['comments']['genre'][0])) {
             $mediaData['genre'] = mb_substr(strip_tags($id3Tags['comments']['genre'][0]), 0, 64);
         }
-        if (!empty($id3Tags['comments']['track_number'][0])) {
+        if (! empty($id3Tags['comments']['track_number'][0])) {
             $mediaData['track'] = mb_substr(strip_tags($id3Tags['comments']['track_number'][0]), 0, 5);
         }
-        if (!empty($id3Tags['comments']['creationdate'][0])) {
+        if (! empty($id3Tags['comments']['creationdate'][0])) {
             $mediaData['creationdate'] = mb_substr(strip_tags($id3Tags['comments']['creationdate'][0]), 0, 4);
         }
-        if (!empty($id3Tags['bitrate'])) {
+        if (! empty($id3Tags['bitrate'])) {
             $mediaData['bitrate'] = mb_substr(strip_tags($id3Tags['bitrate']), 0, 11);
         }
-        if (!empty($id3Tags['playtime_seconds'])) {
+        if (! empty($id3Tags['playtime_seconds'])) {
             $mediaData['playtime_seconds'] = mb_substr(strip_tags($id3Tags['playtime_seconds']), 0, 11);
         }
-        if (!empty($id3Tags['playtime_string'])) {
+        if (! empty($id3Tags['playtime_string'])) {
             $mediaData['playtime_string'] = mb_substr(strip_tags($id3Tags['playtime_string']), 0, 8);
         }
 
@@ -600,11 +597,10 @@ class Files extends BaseController
         $this->models->media->$mediaId = $mediaData;
 
         // Save the album cover
-        if (!empty($id3Tags['comments']['picture'][0]['data'])) {
+        if (! empty($id3Tags['comments']['picture'][0]['data'])) {
             $image = imagecreatefromstring($id3Tags['comments']['picture'][0]['data']);
             if ($image !== false) {
                 imagejpeg($image, $this->appConfig->general['thumbnailsDir'] . '/album_' . $albumId . '.jpg', 75);
-                imagedestroy($image);
             }
         }
     }
@@ -612,45 +608,46 @@ class Files extends BaseController
     /**
      * @throws Flooer_Exception
      */
-    public function putFile() {
-        if (!$this->_isAllowedAccess()) {
+    public function putFile()
+    {
+        if (! $this->_isAllowedAccess()) {
             $this->response->setStatus(403);
             throw new Flooer_Exception('Forbidden', LOG_NOTICE);
         }
 
-        $errors = array();
-        if (!empty($_FILES['file']['error'])) { // 0 = UPLOAD_ERR_OK
+        $errors = [];
+        if (! empty($_FILES['file']['error'])) { // 0 = UPLOAD_ERR_OK
             $errors['file'] = $_FILES['file']['error'];
         }
         if ($errors) {
             $this->response->setStatus(400);
-            $this->_setResponseContent('error', array(
+            $this->_setResponseContent('error', [
                 'message' => 'File upload error',
                 'errors'  => $errors,
-            ));
+            ]);
 
             return;
         }
-        $errors = array();
-        if (!$this->request->id) {
+        $errors = [];
+        if (! $this->request->id) {
             $errors['id'] = 'Required';
         }
-        if (!$this->request->client_id) {
+        if (! $this->request->client_id) {
             $errors['client_id'] = 'Required';
         }
         if ($errors) {
             $this->response->setStatus(400);
-            $this->_setResponseContent('error', array(
+            $this->_setResponseContent('error', [
                 'message' => 'Validation error',
                 'errors'  => $errors,
-            ));
+            ]);
 
             return;
         }
 
         $file = $this->processFileUpdate();
 
-        $this->_setResponseContent('success', array('file' => $file));
+        $this->_setResponseContent('success', ['file' => $file]);
     }
 
     /**
@@ -669,10 +666,10 @@ class Files extends BaseController
         $contentId = null;
         $contentPage = null;
 
-        if (!empty($this->request->id)) {
+        if (! empty($this->request->id)) {
             $id = $this->request->id;
         }
-        if (!empty($this->request->title)) {
+        if (! empty($this->request->title)) {
             $title = mb_substr(strip_tags($this->request->title), 0, 200);
         }
         if (isset($this->request->description)) {
@@ -699,18 +696,18 @@ class Files extends BaseController
         if (isset($this->request->content_id)) {
             $contentId = $this->request->content_id;
         }
-        if (!empty($this->request->content_page)) {
+        if (! empty($this->request->content_page)) {
             $contentPage = $this->request->content_page;
         }
 
         $file = $this->models->files->$id;
 
-        if (!$file) {
+        if (! $file) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Not found', LOG_NOTICE);
         } else {
             // There were error messages from users that there were problems with the file upload. It seems that the script in the web browser tried to update a file that was no longer active. Why is this?
-            if (!$file->active || $file->client_id != $this->request->client_id) {
+            if (! $file->active || $file->client_id != $this->request->client_id) {
                 $this->response->setStatus(403);
                 throw new Flooer_Exception('Forbidden', LOG_NOTICE);
             }
@@ -732,20 +729,20 @@ class Files extends BaseController
 
             $downloadedCount = 0; // for hive files importing (Deprecated)
 
-            if (!empty($_FILES['file']['name'])) {
+            if (! empty($_FILES['file']['name'])) {
                 //$name = mb_substr(strip_tags(basename($_FILES['file']['name'])), 0, 200);
                 $filter = new Filename(['beautify' => true]);
                 $name = $filter->filter(basename($_FILES['file']['name']));
             }
-            if (!empty($_FILES['file']['tmp_name'])) {
+            if (! empty($_FILES['file']['tmp_name'])) {
                 $info = new finfo(FILEINFO_MIME_TYPE);
                 $type = $info->file($_FILES['file']['tmp_name']);
                 $md5sum = md5_file($_FILES['file']['tmp_name']);
-                if (!$type) {
+                if (! $type) {
                     $type = 'application/octet-stream';
                 }
             }
-            if (!empty($_FILES['file']['size'])) {
+            if (! empty($_FILES['file']['size'])) {
                 $size = $_FILES['file']['size'];
             }
 
@@ -778,7 +775,7 @@ class Files extends BaseController
             if ($this->isZynthboxFile((array)$_FILES['file'], $type, $id3Tags)) {
                 $sketchChecker = new Zynthbox\SketchChecker();
                 $result = $sketchChecker->validate($_FILES['file']['tmp_name'], $_FILES['file']['name'], $id3Tags);
-                if (!$result['isValid']) {
+                if (! $result['isValid']) {
                     $this->response->setStatus(400);
                     throw new Flooer_Exception($result['errorString'], LOG_ERR);
                 }
@@ -796,24 +793,24 @@ class Files extends BaseController
             // Prepare to append the file to collection
             $collection = $this->models->collections->$collectionId;
             $collectionName = $collection->name;
-            $collectionData = array('files' => $collection->files + 1,
-                                    'size'  => $collection->size + $size,);
+            $collectionData = ['files' => $collection->files + 1,
+                                    'size'  => $collection->size + $size,];
 
             $id = $this->models->files->generateId();
             $collectionPath = $this->appConfig->general['filesDir'] . DIRECTORY_SEPARATOR . $collectionName;
             $name = $fileSystemAdapter->fixFilename($name, $collectionPath);
-            if (!$title) {
+            if (! $title) {
                 $title = mb_substr(strip_tags($name), 0, 200);
             }
 
             // Save the uploaded file
-            if (!$fileSystemAdapter->moveUploadedFile($_FILES['file']['tmp_name'], $collectionPath . DIRECTORY_SEPARATOR . $name)) {
+            if (! $fileSystemAdapter->moveUploadedFile($_FILES['file']['tmp_name'], $collectionPath . DIRECTORY_SEPARATOR . $name)) {
                 $this->response->setStatus(500);
                 throw new Flooer_Exception('Failed to save the file', LOG_ALERT);
             }
 
             // Add the file
-            $this->models->files->$id = array('origin_id'        => $originId,
+            $this->models->files->$id = ['origin_id'        => $originId,
                                               'active'           => $active,
                                               'client_id'        => $clientId,
                                               'owner_id'         => $ownerId,
@@ -832,7 +829,7 @@ class Files extends BaseController
                                               'content_page'     => $contentPage,
                                               'downloaded_count' => $downloadedCount
                                               // for hive files importing (Deprecated)
-            );
+            ];
 
             // Update the collection
             $this->models->collections->$collectionId = $collectionData;
@@ -843,7 +840,7 @@ class Files extends BaseController
             }
         } // Update only file information
         else {
-            $updata = array();
+            $updata = [];
 
             if ($title !== null) {
                 $updata['title'] = $title;
@@ -879,7 +876,8 @@ class Files extends BaseController
     /**
      * @throws Flooer_Exception
      */
-    private function _removeFile(Flooer_Db_Table_Row &$file) {
+    private function _removeFile(Flooer_Db_Table_Row &$file)
+    {
         // Please be care the remove process in Collections::deleteCollection()
 
         $id = $file->id;
@@ -891,30 +889,30 @@ class Files extends BaseController
 
         $trashDir = $this->appConfig->general['filesDir'] . DIRECTORY_SEPARATOR . $collection->name . '/.trash';
         $this->logWithRequestId(__METHOD__ . ' - test trash dir exists: ' . $trashDir . ' :: ' . (is_dir($trashDir) ? 'true' : 'false'));
-        if (!$fileSystemAdapter->testAndCreate($trashDir)) {
+        if (! $fileSystemAdapter->testAndCreate($trashDir)) {
             $this->response->setStatus(500);
             throw new Flooer_Exception('Failed to create trash dir ' . $trashDir, LOG_ALERT);
         }
         $from = $this->appConfig->general['filesDir'] . DIRECTORY_SEPARATOR . $collection->name . DIRECTORY_SEPARATOR . $file->name;
         if (is_file($from)) {
-            if (!$fileSystemAdapter->moveFile($from, $trashDir . '/' . $id . '-' . $file->name)) {
+            if (! $fileSystemAdapter->moveFile($from, $trashDir . '/' . $id . '-' . $file->name)) {
                 $this->response->setStatus(500);
                 throw new Flooer_Exception('Failed to remove the file ' . $from, LOG_ALERT);
             }
         } else {
-            $this->logWithRequestId(__METHOD__ . ' - File could not be found. But we continue and set file inactive in the database. ' . $from,LOG_WARNING);
+            $this->logWithRequestId(__METHOD__ . ' - File could not be found. But we continue and set file inactive in the database. ' . $from, LOG_WARNING);
         }
 
-        $this->models->files->$id = array('active' => 0);
+        $this->models->files->$id = ['active' => 0];
         //$this->models->files_downloaded->deleteByFileId($id);
         $this->models->favorites->deleteByFileId($id);
         $this->models->media->deleteByFileId($id);
         $this->models->media_played->deleteByFileId($id);
 
-        $this->models->collections->$collectionId = array(
+        $this->models->collections->$collectionId = [
             'files' => $collection->files - 1,
             'size'  => $collection->size - $file->size,
-        );
+        ];
     }
 
     /**
@@ -943,24 +941,24 @@ class Files extends BaseController
      */
     public function deleteFile()
     {
-        if (!$this->_isAllowedAccess()) {
+        if (! $this->_isAllowedAccess()) {
             $this->response->setStatus(403);
             throw new Flooer_Exception('Forbidden', LOG_NOTICE);
         }
 
         $id = null;
 
-        if (!empty($this->request->id)) {
+        if (! empty($this->request->id)) {
             $id = $this->request->id;
         }
 
         $file = $this->models->files->$id;
 
-        if (!$file) {
+        if (! $file) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Not found', LOG_NOTICE);
         } else {
-            if (!$file->active || $file->client_id != $this->request->client_id) {
+            if (! $file->active || $file->client_id != $this->request->client_id) {
                 $this->response->setStatus(403);
                 throw new Flooer_Exception('Forbidden', LOG_NOTICE);
             }
@@ -1014,7 +1012,7 @@ class Files extends BaseController
         $exp = null;     // token hard expiry (recency bound); falls back to legacy 't'
         $storeIp = null; // IP the store saw at render time (soft binding only)
 
-        if (!empty($this->request->j)) {
+        if (! empty($this->request->j)) {
             require_once '../../library/JWT.php';
             $payload = JWT::decode($this->request->j, $this->appConfig->general['jwt_secret'], true);
             $payloadHash = sha1($this->request->j);
@@ -1033,25 +1031,25 @@ class Files extends BaseController
             $exp = isset($payload->exp) ? $payload->exp : null;
             $storeIp = isset($payload->stip) ? $payload->stip : null;
         }
-        if (!empty($this->request->id)) {
+        if (! empty($this->request->id)) {
             $id = $this->request->id;
         }
-        if (!empty($this->request->as)) {
+        if (! empty($this->request->as)) {
             $as = $this->request->as;
         }
-        if (!empty($this->request->u)) {
+        if (! empty($this->request->u)) {
             $userId = $this->request->u;
         }
-        if (!empty($this->request->s)) {
+        if (! empty($this->request->s)) {
             $hashGiven = $this->request->s;
         }
-        if (!empty($this->request->t)) {
+        if (! empty($this->request->t)) {
             $validUntil = $this->request->t;
         }
-        if (!empty($this->request->o)) {
+        if (! empty($this->request->o)) {
             $isFromOcsApi = ($this->request->o == 1);
         }
-        if (!empty($this->request->lt)) {
+        if (! empty($this->request->lt)) {
             $linkType = $this->request->lt;
             if ($linkType === 'filepreview') {
                 $isFilepreview = true;
@@ -1064,7 +1062,7 @@ class Files extends BaseController
         }
 
         $file = $this->models->files->$id;
-        if (!$file) {
+        if (! $file) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Not found', LOG_NOTICE);
         }
@@ -1078,7 +1076,7 @@ class Files extends BaseController
         // Prefer the minted nonce 'jti'; fall back to sha1(jwt) for legacy JWT links,
         // and to the signature+expiry for legacy query-parameter links.
         $tokenId = $jti ?: $payloadHash;
-        if (!$tokenId) {
+        if (! $tokenId) {
             $tokenId = sha1(($hashGiven ?? '') . ':' . ($validUntil ?? ''));
         }
         // Token hard expiry: new 'exp' claim, fall back to legacy 't' (validUntil).
@@ -1096,7 +1094,7 @@ class Files extends BaseController
         //remark: I really don't understand why we keep all this shit (20210125 alex)
         $ref = null;
         if (false == $isFilepreview) {
-            $data = array('client_id'     => $file->client_id,
+            $data = ['client_id'     => $file->client_id,
                           'owner_id'      => $file->owner_id,
                           'collection_id' => $file->collection_id,
                           'file_id'       => $file->id,
@@ -1104,7 +1102,7 @@ class Files extends BaseController
                           'link_type'     => $linkType,
                           'source'        => 'OCS-Webserver',
                           'referer'       => $ref,
-                          'user_agent'    => $agent,);
+                          'user_agent'    => $agent,];
             // if request comes from api then overwrite some details
             if ($isFromOcsApi) {
                 $ref = 'OCS-API';
@@ -1127,7 +1125,7 @@ class Files extends BaseController
             // Log
             $this->logWithRequestId("Download hash invalid (file: $file->id; hash: $hash; hashGiven: $hashGiven; )", LOG_NOTICE);
             $this->response->setStatus(400);
-            $this->_setResponseContent('error', array('message' => 'link invalid'));
+            $this->_setResponseContent('error', ['message' => 'link invalid']);
 
             return;
         }
@@ -1139,7 +1137,7 @@ class Files extends BaseController
         if ($linkExp && $now > (int)$linkExp) {
             $this->logWithRequestId("Download expired (file: $file->id; exp: $linkExp; now: $now; token: $tokenId)", LOG_NOTICE);
             $this->response->setStatus(410);
-            $this->_setResponseContent('error', array('message' => 'link expired'));
+            $this->_setResponseContent('error', ['message' => 'link expired']);
 
             return;
         }
@@ -1147,7 +1145,7 @@ class Files extends BaseController
         if ($iat && $linkExp && ((int)$linkExp - (int)$iat) > $maxLinkAge) {
             $this->logWithRequestId("Download link lifetime exceeds allowed max (file: $file->id; iat: $iat; exp: $linkExp; max: $maxLinkAge)", LOG_NOTICE);
             $this->response->setStatus(400);
-            $this->_setResponseContent('error', array('message' => 'link invalid'));
+            $this->_setResponseContent('error', ['message' => 'link invalid']);
 
             return;
         }
@@ -1166,7 +1164,7 @@ class Files extends BaseController
             $this->response->setHeader('X-RateLimit-Limit', $this->_dlConfig('ip_safety_limit', self::IP_SAFETY_LIMIT));
             $this->response->setHeader('X-RateLimit-Remaining', 0);
             $this->response->setHeader('X-RateLimit-Reset', $ipBan['retry_after']);
-            $this->_setResponseContent('error', array('message' => 'too many requests', 'retry_after' => $ipBan['retry_after']));
+            $this->_setResponseContent('error', ['message' => 'too many requests', 'retry_after' => $ipBan['retry_after']]);
 
             return;
         }
@@ -1174,10 +1172,10 @@ class Files extends BaseController
         // Click-clock: the download window starts on the FIRST click of this token, not at
         // render time. A page left open for hours still works (bounded only by $linkExp),
         // but once activated the link lives for a short window and is single-use-ish.
-        if (!$this->_withinActivationWindow($tokenId)) {
+        if (! $this->_withinActivationWindow($tokenId)) {
             $this->logWithRequestId("Download link consumed - activation window elapsed (file: $file->id; token: $tokenId)", LOG_NOTICE);
             $this->response->setStatus(410);
-            $this->_setResponseContent('error', array('message' => 'link expired'));
+            $this->_setResponseContent('error', ['message' => 'link expired']);
 
             return;
         }
@@ -1194,7 +1192,7 @@ class Files extends BaseController
             $this->response->setHeader('X-RateLimit-Limit', $maxServes);
             $this->response->setHeader('X-RateLimit-Remaining', 0);
             $this->response->setHeader('X-RateLimit-Reset', $retryAfter);
-            $this->_setResponseContent('error', array('message' => 'too many requests', 'retry_after' => $retryAfter));
+            $this->_setResponseContent('error', ['message' => 'too many requests', 'retry_after' => $retryAfter]);
 
             return;
         }
@@ -1204,7 +1202,7 @@ class Files extends BaseController
 
         // incoming Link is ok, go on and check collection and file
         $collection = $this->models->collections->$collectionId;
-        if (!$collection) {
+        if (! $collection) {
             $this->logWithRequestId("Collection not found (collection id: $collectionId; file: $file->id;  )", LOG_NOTICE);
             $this->response->setStatus(404);
             throw new Flooer_Exception('Not found', LOG_NOTICE);
@@ -1237,14 +1235,15 @@ class Files extends BaseController
         // If request URI ended with .zsync, make a response data as zsync data
         if (strtolower(substr($this->request->getUri(), -6)) == '.zsync') {
             // But don't make zsync for external URI
-            if (!empty($this->_detectLinkInTags($file->tags))) {
+            if (! empty($this->_detectLinkInTags($file->tags))) {
                 $this->response->setStatus(404);
-                throw new Flooer_Exception('Not found. (request id: '.$this->getRequestId().')', LOG_NOTICE);
+                throw new Flooer_Exception('Not found. (request id: ' . $this->getRequestId() . ')', LOG_NOTICE);
             }
 
             $zsyncPath = $this->appConfig->general['zsyncDir'] . '/' . $file->id . '.zsync';
-            if (!is_file($zsyncPath)) {
-                $this->_generateZsync($filePath, $zsyncPath, $fileName);
+            if (! is_file($zsyncPath) && ! $this->_generateZsync($filePath, $zsyncPath, $fileName)) {
+                $this->response->setStatus(500);
+                throw new Flooer_Exception('Failed to generate zsync file. (request id: ' . $this->getRequestId() . ')', LOG_ERR);
             }
 
             $filePath = $zsyncPath;
@@ -1255,28 +1254,28 @@ class Files extends BaseController
             $this->_sendFile($filePath, $fileName, $fileType, $fileSize, true, $headeronly);
         }
 
-        if (!$isFilepreview && !$headeronly) {
+        if (! $isFilepreview && ! $headeronly) {
             try {
                 //$downloadedId = $this->models->files_downloaded->generateId();
                 $downloadedId = $this->models->files_downloaded->generateNewId();
-                $this->models->files_downloaded->$downloadedId = array('client_id'     => $file->client_id,
+                $this->models->files_downloaded->$downloadedId = ['client_id'     => $file->client_id,
                                                                        'owner_id'      => $file->owner_id,
                                                                        'collection_id' => $file->collection_id,
                                                                        'file_id'       => $file->id,
                                                                        'user_id'       => $userId,
-                                                                       'referer'       => $ref,);
+                                                                       'referer'       => $ref,];
 
                 //save unique dataset
                 if ($isUniqueDownload) {
                     $this->models->files->updateDownloadedStatus($file->id);
 
                     $downloadedId = $this->models->files_downloaded_unique->generateNewId();
-                    $this->models->files_downloaded_unique->$downloadedId = array('client_id'     => $file->client_id,
+                    $this->models->files_downloaded_unique->$downloadedId = ['client_id'     => $file->client_id,
                                                                                   'owner_id'      => $file->owner_id,
                                                                                   'collection_id' => $file->collection_id,
                                                                                   'file_id'       => $file->id,
                                                                                   'user_id'       => $userId,
-                                                                                  'referer'       => $ref,);
+                                                                                  'referer'       => $ref,];
                 }
 
                 // save download in impression table
@@ -1286,9 +1285,9 @@ class Files extends BaseController
 //                                                           'u'       => $userId,));
             } catch (Exception $exc) {
                 //echo $exc->getTraceAsString();
-                $this->logWithRequestId("ERROR saving Download Data to DB: $exc->getMessage()", LOG_ERR);
+                $this->logWithRequestId("ERROR saving Download Data to DB: {$exc->getMessage()}", LOG_ERR);
                 $this->response->setStatus(500);
-                $this->_setResponseContent('error', array('message' => 'internal error' . " (id: {$this->getRequestId()})"));
+                $this->_setResponseContent('error', ['message' => 'internal error' . " (id: {$this->getRequestId()})"]);
 
                 return;
             }
@@ -1296,7 +1295,7 @@ class Files extends BaseController
 
         // If external URI has set, redirect to it
         $externalUri = $this->_detectLinkInTags($file->tags);
-        if (!empty($externalUri)) {
+        if (! empty($externalUri)) {
             $this->response->redirect($externalUri);
         }
 
@@ -1313,10 +1312,9 @@ class Files extends BaseController
             if (is_file($filePath)) {
                 $sendFilePath = preg_replace("|^{$this->appConfig->general['basePath']}|", '', $filePath);
                 $this->_s3SendFile($sendFilePath, $filePath, $fileName, $fileType, $fileSize, true, $headeronly, $this->appConfig->s3storage);
-            } else
-            // checks if the alternate storage contains the file. If it does, we continue with that file path.
+            } else // checks if the alternate storage contains the file. If it does, we continue with that file path.
             if ($this->appConfig->s3storage2) {
-                $alternativeCollectionDir = rtrim($this->appConfig->s3storage2['basePath'],'/') . '/' . preg_replace("|^{$this->appConfig->general['basePath']}|", '', $this->appConfig->general['filesDir']) . '/' . $collection->name;
+                $alternativeCollectionDir = rtrim($this->appConfig->s3storage2['basePath'], '/') . '/' . preg_replace("|^{$this->appConfig->general['basePath']}|", '', $this->appConfig->general['filesDir']) . '/' . $collection->name;
                 $alternativeFilePath = $alternativeCollectionDir . DIRECTORY_SEPARATOR . $file->name;
                 $sendFilePath = preg_replace("|^{$this->appConfig->s3storage2['basePath']}|", '', $alternativeFilePath);
                 $this->logWithRequestId(__METHOD__ . ' - check alternative storage for file: ' . $alternativeFilePath . ' :: ' . (is_file($alternativeFilePath) ? 'true' : 'false'));
@@ -1326,7 +1324,7 @@ class Files extends BaseController
             }
             $this->logWithRequestId(__METHOD__ . ' - file not found. ' . $filePath, LOG_ERR);
             $this->response->setStatus(500);
-            $this->_setResponseContent('error', array('message' => 'file not found' . " (id: {$this->getRequestId()})"));
+            $this->_setResponseContent('error', ['message' => 'file not found' . " (id: {$this->getRequestId()})"]);
 
             return;
         }
@@ -1364,7 +1362,7 @@ class Files extends BaseController
      */
     private function _withinActivationWindow(string $tokenId): bool
     {
-        if (!$this->redisCache) {
+        if (! $this->redisCache) {
             return true;
         }
 
@@ -1372,7 +1370,7 @@ class Files extends BaseController
         $key = 'dl:act:' . $tokenId;
 
         $firstSeen = $this->redisCache->get($key);
-        if (!$firstSeen) {
+        if (! $firstSeen) {
             $this->redisCache->set($key, time(), $window + 60);
 
             return true;
@@ -1392,7 +1390,7 @@ class Files extends BaseController
      */
     private function _registerServe(string $tokenId): int
     {
-        if (!$this->redisCache) {
+        if (! $this->redisCache) {
             return 1;
         }
 
@@ -1415,7 +1413,7 @@ class Files extends BaseController
      */
     private function _ipRateLimited(string $ip): array
     {
-        if (!$this->redisCache) {
+        if (! $this->redisCache) {
             return ['blocked' => false, 'retry_after' => 0];
         }
 
@@ -1443,14 +1441,15 @@ class Files extends BaseController
      * @param bool   $attachment
      * @param bool   $headeronly
      */
-    private function _xSendFile(string $sendFilePath,
-                                string $filePath,
-                                string $fileName,
-                                string $fileType,
-                                string $fileSize,
-                                bool   $attachment = false,
-                                bool   $headeronly = false)
-    {
+    private function _xSendFile(
+        string $sendFilePath,
+        string $filePath,
+        string $fileName,
+        string $fileType,
+        string $fileSize,
+        bool $attachment = false,
+        bool $headeronly = false
+    ) {
         if (($headeronly) or (false == $this->appConfig->xsendfile['enabled'])) {
             $this->_sendFile($filePath, $fileName, $fileType, $fileSize, true, $headeronly);
         }
@@ -1487,8 +1486,11 @@ class Files extends BaseController
      *
      * @return string
      */
-    private function generateSignedDownloadUrl(string $sendFilePath, array $s3Config = null,
-                                               bool   $withoutHttpScheme = true): string {
+    private function generateSignedDownloadUrl(
+        string $sendFilePath,
+        ?array $s3Config = null,
+        bool $withoutHttpScheme = true
+    ): string {
         if (false == $s3Config['enabled']) {
             return $sendFilePath;
         }
@@ -1519,7 +1521,7 @@ class Files extends BaseController
 
         $uri = (string)$request->getUri();
 
-        if (!empty($s3Config['cdn']) && !empty($s3Config['endpoint'])) {
+        if (! empty($s3Config['cdn']) && ! empty($s3Config['endpoint'])) {
             $host = preg_replace("(^https?://)", "", $s3Config['cdn']);
             $uri = (string)$request->getUri()->withHost($host);
         }
@@ -1531,8 +1533,9 @@ class Files extends BaseController
         return $uri;
     }
 
-    private function _s3SendFile(string $sendFilePath, string $filePath, string $fileName, string $fileType, bool   $fileSize, bool $attachment, $headeronly, array $appconfig) {
-        if (($headeronly) or !$appconfig['enabled']) {
+    private function _s3SendFile(string $sendFilePath, string $filePath, string $fileName, string $fileType, bool $fileSize, bool $attachment, $headeronly, array $appconfig)
+    {
+        if (($headeronly) or ! $appconfig['enabled']) {
             $this->_sendFile($filePath, $fileName, $fileType, $fileSize, true, $headeronly);
         }
         $signedUrl = $this->generateSignedDownloadUrl($sendFilePath, $appconfig, false);
@@ -1577,16 +1580,23 @@ class Files extends BaseController
      */
     public function postUpload()
     {
-        if (!$this->isValidSignedUrl()) {
+        if (! $this->isValidSignedUrl()) {
             $this->response->setStatus(403);
             throw new Flooer_Exception("Forbidden", LOG_NOTICE);
         }
+        // Owner and collection come from the store's upload ticket (signed URL query), not from the form.
+        $this->bindSignedParams(['client_id', 'owner_id'], ['collection_id']);
+        // Server-side import options are not available to browser uploads.
+        if (isset($this->request->local_file_path) || isset($this->request->downloaded_count)) {
+            $this->response->setStatus(403);
+            throw new Flooer_Exception('Forbidden', LOG_NOTICE);
+        }
 
-        $errors = array();
-        if (!$this->request->client_id) {
+        $errors = [];
+        if (! $this->request->client_id) {
             $errors['client_id'] = 'Required';
         }
-        if (!$this->request->owner_id) {
+        if (! $this->request->owner_id) {
             $errors['owner_id'] = 'Required';
         }
         /*
@@ -1598,25 +1608,25 @@ class Files extends BaseController
         }
         */
         // for hive files importing (Deprecated) ----------
-        if (!isset($_FILES['file']) && !isset($this->request->local_file_path)) {
+        if (! isset($_FILES['file']) && ! isset($this->request->local_file_path)) {
             $errors['file'] = 'Required';
         }
-        if (isset($_FILES['file']) && !empty($_FILES['file']['error'])) { // 0 = UPLOAD_ERR_OK
+        if (isset($_FILES['file']) && ! empty($_FILES['file']['error'])) { // 0 = UPLOAD_ERR_OK
             $errors['file'] = $_FILES['file']['error'];
         }
         // ------------------------------------------------
 
         if ($errors) {
             $this->response->setStatus(400);
-            $this->_setResponseContent('error', array('message' => 'Validation error',
-                                                      'errors'  => $errors,));
+            $this->_setResponseContent('error', ['message' => 'Validation error',
+                                                      'errors'  => $errors,]);
 
             return;
         }
 
         $file = $this->processFileUpload();
 
-        $this->_setResponseContent('success', array('file' => $file));
+        $this->_setResponseContent('success', ['file' => $file]);
     }
 
     /**
@@ -1625,17 +1635,56 @@ class Files extends BaseController
     private function isValidSignedUrl(): bool
     {
         $result = false;
-        if (!empty($this->request->client_id)) {
+        $url = null;
+        if (! empty($this->request->client_id)) {
             $clients = parse_ini_file('configs/clients.ini', true);
             $url = $this->getScheme() . '://' . $this->getHost() . $this->request->getUri();
-            $this->logWithRequestId(__METHOD__ . ' - ' . print_r($_SERVER, true), LOG_NOTICE);
             if (isset($clients[$this->request->client_id]) && (UrlSigner::verifySignedUrl($url, $clients[$this->request->client_id]['secret']))) {
                 $result = true;
             }
         }
-        $this->logWithRequestId(__METHOD__ . ' - verify signature for $url: ' . ($url ? $url : '(url is empty caused by missing client_id)') . ' :: ' . ($result?'true':'false'), LOG_NOTICE);
+        $this->logWithRequestId(__METHOD__ . ' - verify signature for $url: ' . ($url ? $url : '(url is empty caused by missing client_id)') . ' :: ' . ($result ? 'true' : 'false'), LOG_NOTICE);
 
         return $result;
+    }
+
+    /**
+     * Takes the values the store bound to an upload from the signed URL query (upload ticket).
+     *
+     * The signature covers the URL only, so form fields cannot be trusted: before this check any
+     * logged-in store user could add files to foreign collections (owner_id/collection_id from the form)
+     * or replace any active file (id from the form). A form field that differs from the signed value is
+     * rejected; an optional key that is not signed must not be sent with a value at all.
+     *
+     * @param string[] $required keys that must be part of the signed query
+     * @param string[] $optional keys that may be part of the signed query
+     *
+     * @throws Flooer_Exception 403
+     */
+    private function bindSignedParams(array $required, array $optional = [])
+    {
+        foreach (array_merge($required, $optional) as $key) {
+            $signed = isset($_GET[$key]) ? (string)$_GET[$key] : '';
+            $sent = isset($this->request->$key) ? (string)$this->request->$key : '';
+            $reason = null;
+            if ($signed === '' && in_array($key, $required, true)) {
+                $reason = 'required upload parameter missing from the signature';
+            } elseif ($sent !== '' && $signed === '') {
+                $reason = 'upload parameter not covered by the signature';
+            } elseif ($sent !== '' && $sent !== $signed) {
+                $reason = 'upload parameter does not match the signed value';
+            }
+            if ($reason !== null) {
+                $this->logWithRequestId(__METHOD__ . ' - ' . $reason . ': ' . $key, LOG_NOTICE);
+                $this->response->setStatus(403);
+                throw new Flooer_Exception('Forbidden', LOG_NOTICE);
+            }
+            if ($signed === '') {
+                unset($this->request->$key);
+            } else {
+                $this->request->$key = $signed;
+            }
+        }
     }
 
     public function optionsUpload()
@@ -1654,41 +1703,42 @@ class Files extends BaseController
      */
     public function putUpload()
     {
-        if (!$this->isValidSignedUrl()) {
+        if (! $this->isValidSignedUrl()) {
             $this->response->setStatus(403);
             throw new Flooer_Exception("Forbidden", LOG_NOTICE);
         }
+        // The file to replace comes from the store's upload ticket (signed URL query), not from the form.
+        $this->bindSignedParams(['client_id', 'id']);
 
-
-        $errors = array();
-        if (!empty($_FILES['file']['error'])) { // 0 = UPLOAD_ERR_OK
+        $errors = [];
+        if (! empty($_FILES['file']['error'])) { // 0 = UPLOAD_ERR_OK
             $errors['file'] = $_FILES['file']['error'];
         }
         if ($errors) {
             $this->response->setStatus(400);
-            $this->_setResponseContent('error', array('message' => 'File upload error',
-                                                      'errors'  => $errors,));
+            $this->_setResponseContent('error', ['message' => 'File upload error',
+                                                      'errors'  => $errors,]);
 
             return;
         }
-        $errors = array();
-        if (!$this->request->id) {
+        $errors = [];
+        if (! $this->request->id) {
             $errors['id'] = 'Required';
         }
-        if (!$this->request->client_id) {
+        if (! $this->request->client_id) {
             $errors['client_id'] = 'Required';
         }
         if ($errors) {
             $this->response->setStatus(400);
-            $this->_setResponseContent('error', array('message' => 'Validation error',
-                                                      'errors'  => $errors,));
+            $this->_setResponseContent('error', ['message' => 'Validation error',
+                                                      'errors'  => $errors,]);
 
             return;
         }
 
         $file = $this->processFileUpdate();
 
-        $this->_setResponseContent('success', array('file' => $file));
+        $this->_setResponseContent('success', ['file' => $file]);
     }
 
     /**
@@ -1700,12 +1750,13 @@ class Files extends BaseController
      *
      * @return bool  Returns true if the file is a Zynthbox sketch file, false otherwise.
      */
-    protected function isZynthboxFile(array $fileInfo, string $mimetype, $id3Tags): bool {
+    protected function isZynthboxFile(array $fileInfo, string $mimetype, $id3Tags): bool
+    {
         if (empty($fileInfo)) {
             return false;
         }
         // We run a few basic tests to determine if it could be a Zynthbox sketch file.
-        if (substr($fileInfo['name'], -10) !== "sketch.wav" ) {
+        if (substr($fileInfo['name'], -10) !== "sketch.wav") {
             return false;
         }
         if ($mimetype != "audio/x-wav") {
@@ -1718,7 +1769,8 @@ class Files extends BaseController
         return true;
     }
 
-    protected function addTags(?string $tags, $suggestedTags) {
+    protected function addTags(?string $tags, $suggestedTags)
+    {
         $addSuggestedTags = $suggestedTags;
         if (is_array($suggestedTags)) {
             $addSuggestedTags = implode(',', $suggestedTags);
@@ -1730,6 +1782,4 @@ class Files extends BaseController
 
         return rtrim($tags . ',' . $addSuggestedTags, ',');
     }
-
-
 }

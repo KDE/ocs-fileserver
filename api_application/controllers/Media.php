@@ -1,4 +1,6 @@
-<?php /** @noinspection PhpUndefinedFieldInspection */
+<?php
+
+/** @noinspection PhpUndefinedFieldInspection */
 
 /**
  * ocs-fileserver
@@ -23,7 +25,6 @@
 
 class Media extends BaseController
 {
-
     public function getGenres()
     {
         $clientId = null;
@@ -42,18 +43,18 @@ class Media extends BaseController
         $albumId = null;
         $genre = null;
         $search = null; // 3 or more strings
-        $favoriteIds = array();
+        $favoriteIds = [];
         $sort = 'name';
         $perpage = $this->appConfig->general['perpage'];
         $page = 1;
 
-        if (!empty($this->request->client_id)) {
+        if (! empty($this->request->client_id)) {
             $clientId = $this->request->client_id;
         }
-        if (!empty($this->request->owner_id)) {
+        if (! empty($this->request->owner_id)) {
             $ownerId = $this->request->owner_id;
         }
-        if (!empty($this->request->collection_id)) {
+        if (! empty($this->request->collection_id)) {
             $collectionId = $this->request->collection_id;
         }
         if (isset($this->request->collection_category)) {
@@ -65,10 +66,10 @@ class Media extends BaseController
         if (isset($this->request->collection_content_id)) {
             $collectionContentId = $this->request->collection_content_id;
         }
-        if (!empty($this->request->file_id)) {
+        if (! empty($this->request->file_id)) {
             $fileId = $this->request->file_id;
         }
-        if (!empty($this->request->file_types)) {
+        if (! empty($this->request->file_types)) {
             $fileTypes = $this->request->file_types;
         }
         if (isset($this->request->file_category)) {
@@ -77,45 +78,48 @@ class Media extends BaseController
         if (isset($this->request->file_tags)) {
             $fileTags = $this->request->file_tags;
         }
-        if (!empty($this->request->file_ocs_compatibility)) {
+        if (! empty($this->request->file_ocs_compatibility)) {
             $fileOcsCompatibility = $this->request->file_ocs_compatibility;
         }
         if (isset($this->request->file_content_id)) {
             $fileContentId = $this->request->file_content_id;
         }
-        if (!empty($this->request->artist_id)) {
+        if (! empty($this->request->artist_id)) {
             $artistId = $this->request->artist_id;
         }
-        if (!empty($this->request->album_id)) {
+        if (! empty($this->request->album_id)) {
             $albumId = $this->request->album_id;
         }
-        if (!empty($this->request->genre)) {
+        if (! empty($this->request->genre)) {
             $genre = $this->request->genre;
         }
-        if (!empty($this->request->search)) {
+        if (! empty($this->request->search)) {
             $search = $this->request->search;
         }
-        if (!empty($this->request->client_id)
-            && !empty($this->request->favoritesby)
+        if (
+            ! empty($this->request->client_id)
+            && ! empty($this->request->favoritesby)
         ) {
             $favoriteIds = $this->_getFavoriteIds(
                 $this->request->client_id,
                 $this->request->favoritesby
             );
-            if (!$favoriteIds) {
+            if (! $favoriteIds) {
                 $this->response->setStatus(404);
                 throw new Flooer_Exception('Not found', LOG_NOTICE);
             }
         }
-        if (!empty($this->request->sort)) {
+        if (! empty($this->request->sort)) {
             $sort = $this->request->sort;
         }
-        if (!empty($this->request->perpage)
+        if (
+            ! empty($this->request->perpage)
             && $this->_isValidPerpageNumber($this->request->perpage)
         ) {
             $perpage = $this->request->perpage;
         }
-        if (!empty($this->request->page)
+        if (
+            ! empty($this->request->page)
             && $this->_isValidPageNumber($this->request->page)
         ) {
             $page = $this->request->page;
@@ -144,7 +148,7 @@ class Media extends BaseController
             $page
         );
 
-        if (!$genres) {
+        if (! $genres) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Not found', LOG_NOTICE);
         }
@@ -170,18 +174,18 @@ class Media extends BaseController
         $albumId = null;
         $genre = null;
         $search = null; // 3 or more strings
-        $favoriteIds = array();
+        $favoriteIds = [];
         $sort = 'name';
         $perpage = $this->appConfig->general['perpage'];
         $page = 1;
 
-        if (!empty($this->request->client_id)) {
+        if (! empty($this->request->client_id)) {
             $clientId = $this->request->client_id;
         }
-        if (!empty($this->request->owner_id)) {
+        if (! empty($this->request->owner_id)) {
             $ownerId = $this->request->owner_id;
         }
-        if (!empty($this->request->collection_id)) {
+        if (! empty($this->request->collection_id)) {
             $collectionId = $this->request->collection_id;
         }
         if (isset($this->request->collection_category)) {
@@ -193,10 +197,10 @@ class Media extends BaseController
         if (isset($this->request->collection_content_id)) {
             $collectionContentId = $this->request->collection_content_id;
         }
-        if (!empty($this->request->file_id)) {
+        if (! empty($this->request->file_id)) {
             $fileId = $this->request->file_id;
         }
-        if (!empty($this->request->file_types)) {
+        if (! empty($this->request->file_types)) {
             $fileTypes = $this->request->file_types;
         }
         if (isset($this->request->file_category)) {
@@ -205,45 +209,48 @@ class Media extends BaseController
         if (isset($this->request->file_tags)) {
             $fileTags = $this->request->file_tags;
         }
-        if (!empty($this->request->file_ocs_compatibility)) {
+        if (! empty($this->request->file_ocs_compatibility)) {
             $fileOcsCompatibility = $this->request->file_ocs_compatibility;
         }
         if (isset($this->request->file_content_id)) {
             $fileContentId = $this->request->file_content_id;
         }
-        if (!empty($this->request->artist_id)) {
+        if (! empty($this->request->artist_id)) {
             $artistId = $this->request->artist_id;
         }
-        if (!empty($this->request->album_id)) {
+        if (! empty($this->request->album_id)) {
             $albumId = $this->request->album_id;
         }
-        if (!empty($this->request->genre)) {
+        if (! empty($this->request->genre)) {
             $genre = $this->request->genre;
         }
-        if (!empty($this->request->search)) {
+        if (! empty($this->request->search)) {
             $search = $this->request->search;
         }
-        if (!empty($this->request->client_id)
-            && !empty($this->request->favoritesby)
+        if (
+            ! empty($this->request->client_id)
+            && ! empty($this->request->favoritesby)
         ) {
             $favoriteIds = $this->_getFavoriteIds(
                 $this->request->client_id,
                 $this->request->favoritesby
             );
-            if (!$favoriteIds) {
+            if (! $favoriteIds) {
                 $this->response->setStatus(404);
                 throw new Flooer_Exception('Not found', LOG_NOTICE);
             }
         }
-        if (!empty($this->request->sort)) {
+        if (! empty($this->request->sort)) {
             $sort = $this->request->sort;
         }
-        if (!empty($this->request->perpage)
+        if (
+            ! empty($this->request->perpage)
             && $this->_isValidPerpageNumber($this->request->perpage)
         ) {
             $perpage = $this->request->perpage;
         }
-        if (!empty($this->request->page)
+        if (
+            ! empty($this->request->page)
             && $this->_isValidPageNumber($this->request->page)
         ) {
             $page = $this->request->page;
@@ -272,7 +279,7 @@ class Media extends BaseController
             $page
         );
 
-        if (!$owners) {
+        if (! $owners) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Not found', LOG_NOTICE);
         }
@@ -298,18 +305,18 @@ class Media extends BaseController
         $albumId = null;
         $genre = null;
         $search = null; // 3 or more strings
-        $favoriteIds = array();
+        $favoriteIds = [];
         $sort = 'name';
         $perpage = $this->appConfig->general['perpage'];
         $page = 1;
 
-        if (!empty($this->request->client_id)) {
+        if (! empty($this->request->client_id)) {
             $clientId = $this->request->client_id;
         }
-        if (!empty($this->request->owner_id)) {
+        if (! empty($this->request->owner_id)) {
             $ownerId = $this->request->owner_id;
         }
-        if (!empty($this->request->collection_id)) {
+        if (! empty($this->request->collection_id)) {
             $collectionId = $this->request->collection_id;
         }
         if (isset($this->request->collection_category)) {
@@ -321,10 +328,10 @@ class Media extends BaseController
         if (isset($this->request->collection_content_id)) {
             $collectionContentId = $this->request->collection_content_id;
         }
-        if (!empty($this->request->file_id)) {
+        if (! empty($this->request->file_id)) {
             $fileId = $this->request->file_id;
         }
-        if (!empty($this->request->file_types)) {
+        if (! empty($this->request->file_types)) {
             $fileTypes = $this->request->file_types;
         }
         if (isset($this->request->file_category)) {
@@ -333,45 +340,48 @@ class Media extends BaseController
         if (isset($this->request->file_tags)) {
             $fileTags = $this->request->file_tags;
         }
-        if (!empty($this->request->file_ocs_compatibility)) {
+        if (! empty($this->request->file_ocs_compatibility)) {
             $fileOcsCompatibility = $this->request->file_ocs_compatibility;
         }
         if (isset($this->request->file_content_id)) {
             $fileContentId = $this->request->file_content_id;
         }
-        if (!empty($this->request->artist_id)) {
+        if (! empty($this->request->artist_id)) {
             $artistId = $this->request->artist_id;
         }
-        if (!empty($this->request->album_id)) {
+        if (! empty($this->request->album_id)) {
             $albumId = $this->request->album_id;
         }
-        if (!empty($this->request->genre)) {
+        if (! empty($this->request->genre)) {
             $genre = $this->request->genre;
         }
-        if (!empty($this->request->search)) {
+        if (! empty($this->request->search)) {
             $search = $this->request->search;
         }
-        if (!empty($this->request->client_id)
-            && !empty($this->request->favoritesby)
+        if (
+            ! empty($this->request->client_id)
+            && ! empty($this->request->favoritesby)
         ) {
             $favoriteIds = $this->_getFavoriteIds(
                 $this->request->client_id,
                 $this->request->favoritesby
             );
-            if (!$favoriteIds) {
+            if (! $favoriteIds) {
                 $this->response->setStatus(404);
                 throw new Flooer_Exception('Not found', LOG_NOTICE);
             }
         }
-        if (!empty($this->request->sort)) {
+        if (! empty($this->request->sort)) {
             $sort = $this->request->sort;
         }
-        if (!empty($this->request->perpage)
+        if (
+            ! empty($this->request->perpage)
             && $this->_isValidPerpageNumber($this->request->perpage)
         ) {
             $perpage = $this->request->perpage;
         }
-        if (!empty($this->request->page)
+        if (
+            ! empty($this->request->page)
             && $this->_isValidPageNumber($this->request->page)
         ) {
             $page = $this->request->page;
@@ -400,7 +410,7 @@ class Media extends BaseController
             $page
         );
 
-        if (!$collections) {
+        if (! $collections) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Not found', LOG_NOTICE);
         }
@@ -427,20 +437,20 @@ class Media extends BaseController
         $genre = null;
         $search = null; // 3 or more strings
         $ids = null; // Comma-separated list
-        $favoriteIds = array();
+        $favoriteIds = [];
         $playedTimeperiodBegin = null; // Datetime format
         $playedTimeperiodEnd = null; // Datetime format
         $sort = 'name';
         $perpage = $this->appConfig->general['perpage'];
         $page = 1;
 
-        if (!empty($this->request->client_id)) {
+        if (! empty($this->request->client_id)) {
             $clientId = $this->request->client_id;
         }
-        if (!empty($this->request->owner_id)) {
+        if (! empty($this->request->owner_id)) {
             $ownerId = $this->request->owner_id;
         }
-        if (!empty($this->request->collection_id)) {
+        if (! empty($this->request->collection_id)) {
             $collectionId = $this->request->collection_id;
         }
         if (isset($this->request->collection_category)) {
@@ -452,10 +462,10 @@ class Media extends BaseController
         if (isset($this->request->collection_content_id)) {
             $collectionContentId = $this->request->collection_content_id;
         }
-        if (!empty($this->request->file_id)) {
+        if (! empty($this->request->file_id)) {
             $fileId = $this->request->file_id;
         }
-        if (!empty($this->request->file_types)) {
+        if (! empty($this->request->file_types)) {
             $fileTypes = $this->request->file_types;
         }
         if (isset($this->request->file_category)) {
@@ -464,54 +474,57 @@ class Media extends BaseController
         if (isset($this->request->file_tags)) {
             $fileTags = $this->request->file_tags;
         }
-        if (!empty($this->request->file_ocs_compatibility)) {
+        if (! empty($this->request->file_ocs_compatibility)) {
             $fileOcsCompatibility = $this->request->file_ocs_compatibility;
         }
         if (isset($this->request->file_content_id)) {
             $fileContentId = $this->request->file_content_id;
         }
-        if (!empty($this->request->artist_id)) {
+        if (! empty($this->request->artist_id)) {
             $artistId = $this->request->artist_id;
         }
-        if (!empty($this->request->album_id)) {
+        if (! empty($this->request->album_id)) {
             $albumId = $this->request->album_id;
         }
-        if (!empty($this->request->genre)) {
+        if (! empty($this->request->genre)) {
             $genre = $this->request->genre;
         }
-        if (!empty($this->request->search)) {
+        if (! empty($this->request->search)) {
             $search = $this->request->search;
         }
-        if (!empty($this->request->ids)) {
+        if (! empty($this->request->ids)) {
             $ids = $this->request->ids;
         }
-        if (!empty($this->request->client_id)
-            && !empty($this->request->favoritesby)
+        if (
+            ! empty($this->request->client_id)
+            && ! empty($this->request->favoritesby)
         ) {
             $favoriteIds = $this->_getFavoriteIds(
                 $this->request->client_id,
                 $this->request->favoritesby
             );
-            if (!$favoriteIds) {
+            if (! $favoriteIds) {
                 $this->response->setStatus(404);
                 throw new Flooer_Exception('Not found', LOG_NOTICE);
             }
         }
-        if (!empty($this->request->played_timeperiod_begin)) {
+        if (! empty($this->request->played_timeperiod_begin)) {
             $playedTimeperiodBegin = $this->request->played_timeperiod_begin;
         }
-        if (!empty($this->request->played_timeperiod_end)) {
+        if (! empty($this->request->played_timeperiod_end)) {
             $playedTimeperiodEnd = $this->request->played_timeperiod_end;
         }
-        if (!empty($this->request->sort)) {
+        if (! empty($this->request->sort)) {
             $sort = $this->request->sort;
         }
-        if (!empty($this->request->perpage)
+        if (
+            ! empty($this->request->perpage)
             && $this->_isValidPerpageNumber($this->request->perpage)
         ) {
             $perpage = $this->request->perpage;
         }
-        if (!empty($this->request->page)
+        if (
+            ! empty($this->request->page)
             && $this->_isValidPageNumber($this->request->page)
         ) {
             $page = $this->request->page;
@@ -543,7 +556,7 @@ class Media extends BaseController
             $page
         );
 
-        if (!$index) {
+        if (! $index) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Not found', LOG_NOTICE);
         }
@@ -555,20 +568,20 @@ class Media extends BaseController
     {
         $id = null;
 
-        if (!empty($this->request->id)) {
+        if (! empty($this->request->id)) {
             $id = $this->request->id;
         }
 
         $media = $this->models->media->getMedia($id);
 
-        if (!$media) {
+        if (! $media) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Not found', LOG_NOTICE);
         }
 
         $this->_setResponseContent(
             'success',
-            array('media' => $media)
+            ['media' => $media]
         );
     }
 
@@ -582,7 +595,7 @@ class Media extends BaseController
         $id = null;
         $userId = null;
 
-        if (!empty($this->request->id)) {
+        if (! empty($this->request->id)) {
             $id = $this->request->id;
         }
         // Disabled for now
@@ -592,7 +605,7 @@ class Media extends BaseController
 
         $media = $this->models->media->$id;
 
-        if (!$media) {
+        if (! $media) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Not found', LOG_NOTICE);
         }
@@ -600,19 +613,18 @@ class Media extends BaseController
         $collection = $this->models->collections->{$media->collection_id};
         $file = $this->models->files->{$media->file_id};
 
-        if (!$headeronly && $media->played_ip != $this->server->REMOTE_ADDR) {
+        if (! $headeronly && $media->played_ip != $this->server->REMOTE_ADDR) {
             $this->models->media->updatePlayedStatus($media->id);
 
             $playedId = $this->models->media_played->generateId();
-            $this->models->media_played->$playedId = array(
+            $this->models->media_played->$playedId = [
                 'client_id' => $media->client_id,
                 'owner_id' => $media->owner_id,
                 'collection_id' => $media->collection_id,
                 'file_id' => $media->file_id,
                 'media_id' => $media->id,
                 'user_id' => $userId
-            );
-
+            ];
         }
 
         $this->_sendFile(
@@ -633,7 +645,8 @@ class Media extends BaseController
     public function getCollectionthumbnail($headeronly = false)
     {
         $filepath = $this->appConfig->general['thumbnailsDir'] . '/collection_default.jpg';
-        if (isset($this->request->id)
+        if (
+            isset($this->request->id)
             && is_file($this->appConfig->general['thumbnailsDir'] . '/collection_' . $this->request->id . '.jpg')
         ) {
             $filepath = $this->appConfig->general['thumbnailsDir'] . '/collection_' . $this->request->id . '.jpg';
@@ -651,39 +664,39 @@ class Media extends BaseController
 
     public function postCollectionthumbnail()
     {
-        if (!$this->_isAllowedAccess()) {
+        if (! $this->_isAllowedAccess()) {
             $this->response->setStatus(403);
             throw new Flooer_Exception('Forbidden', LOG_NOTICE);
         }
 
         $id = null;
 
-        if (!empty($this->request->id)) {
+        if (! empty($this->request->id)) {
             $id = $this->request->id;
         }
 
         $collection = $this->models->collections->$id;
 
-        if (!$collection) {
+        if (! $collection) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Not found', LOG_NOTICE);
-        }
-        else if ($collection->client_id != $this->request->client_id) {
+        } elseif ($collection->client_id != $this->request->client_id) {
             $this->response->setStatus(403);
             throw new Flooer_Exception('Forbidden', LOG_NOTICE);
         }
 
-        $errors = array();
-        if (!isset($_FILES['file'])) {
+        $errors = [];
+        if (! isset($_FILES['file'])) {
             $errors['file'] = 'Required';
         }
-        if (!empty($_FILES['file']['error'])) { // 0 = UPLOAD_ERR_OK
+        if (! empty($_FILES['file']['error'])) { // 0 = UPLOAD_ERR_OK
             $errors['file'] = $_FILES['file']['error'];
         }
-        if (!empty($_FILES['file']['tmp_name'])) {
+        if (! empty($_FILES['file']['tmp_name'])) {
             $finfo = new finfo(FILEINFO_MIME_TYPE);
             $type = $finfo->file($_FILES['file']['tmp_name']);
-            if (strpos($type, 'image/jpeg') === false
+            if (
+                strpos($type, 'image/jpeg') === false
                 && strpos($type, 'image/png') === false
             ) {
                 $errors['file'] = 'Must upload JPEG or PNG image';
@@ -694,10 +707,10 @@ class Media extends BaseController
             $this->response->setStatus(400);
             $this->_setResponseContent(
                 'error',
-                array(
+                [
                     'message' => 'Validation error',
                     'errors' => $errors
-                )
+                ]
             );
             return;
         }
@@ -708,7 +721,6 @@ class Media extends BaseController
 
         if ($image !== false) {
             imagejpeg($image, $this->appConfig->general['thumbnailsDir'] . '/collection_' . $id . '.jpg', 75);
-            imagedestroy($image);
         }
 
         $this->_setResponseContent('success');
@@ -722,7 +734,8 @@ class Media extends BaseController
     public function getAlbumthumbnail($headeronly = false)
     {
         $filepath = $this->appConfig->general['thumbnailsDir'] . '/album_default.jpg';
-        if (isset($this->request->id)
+        if (
+            isset($this->request->id)
             && is_file($this->appConfig->general['thumbnailsDir'] . '/album_' . $this->request->id . '.jpg')
         ) {
             $filepath = $this->appConfig->general['thumbnailsDir'] . '/album_' . $this->request->id . '.jpg';
@@ -740,39 +753,39 @@ class Media extends BaseController
 
     public function postAlbumthumbnail()
     {
-        if (!$this->_isAllowedAccess()) {
+        if (! $this->_isAllowedAccess()) {
             $this->response->setStatus(403);
             throw new Flooer_Exception('Forbidden', LOG_NOTICE);
         }
 
         $id = null;
 
-        if (!empty($this->request->id)) {
+        if (! empty($this->request->id)) {
             $id = $this->request->id;
         }
 
         $mediaAlbum = $this->models->media_albums->$id;
 
-        if (!$mediaAlbum) {
+        if (! $mediaAlbum) {
             $this->response->setStatus(404);
             throw new Flooer_Exception('Not found', LOG_NOTICE);
-        }
-        else if ($mediaAlbum->client_id != $this->request->client_id) {
+        } elseif ($mediaAlbum->client_id != $this->request->client_id) {
             $this->response->setStatus(403);
             throw new Flooer_Exception('Forbidden', LOG_NOTICE);
         }
 
-        $errors = array();
-        if (!isset($_FILES['file'])) {
+        $errors = [];
+        if (! isset($_FILES['file'])) {
             $errors['file'] = 'Required';
         }
-        if (!empty($_FILES['file']['error'])) { // 0 = UPLOAD_ERR_OK
+        if (! empty($_FILES['file']['error'])) { // 0 = UPLOAD_ERR_OK
             $errors['file'] = $_FILES['file']['error'];
         }
-        if (!empty($_FILES['file']['tmp_name'])) {
+        if (! empty($_FILES['file']['tmp_name'])) {
             $finfo = new finfo(FILEINFO_MIME_TYPE);
             $type = $finfo->file($_FILES['file']['tmp_name']);
-            if (strpos($type, 'image/jpeg') === false
+            if (
+                strpos($type, 'image/jpeg') === false
                 && strpos($type, 'image/png') === false
             ) {
                 $errors['file'] = 'Must upload JPEG or PNG image';
@@ -783,10 +796,10 @@ class Media extends BaseController
             $this->response->setStatus(400);
             $this->_setResponseContent(
                 'error',
-                array(
+                [
                     'message' => 'Validation error',
                     'errors' => $errors
-                )
+                ]
             );
             return;
         }
@@ -797,10 +810,8 @@ class Media extends BaseController
 
         if ($image !== false) {
             imagejpeg($image, $this->appConfig->general['thumbnailsDir'] . '/album_' . $id . '.jpg', 75);
-            imagedestroy($image);
         }
 
         $this->_setResponseContent('success');
     }
-
 }

@@ -10,6 +10,10 @@ data/files/*
 data/logs/*
 data/thumbnails/*
 data/zsync/*
+data/comics/*
+!data/comics/empty
+data/ebooks/*
+!data/ebooks/empty
 data/torrents/*
 public/.well-known/*
 public/google*.html
@@ -23,3 +27,5 @@ docker-compose.yml
 .docker
 s3fs-fuse/
 /docs/download-verification.md
+.phpunit.cache
+phpunit.xml

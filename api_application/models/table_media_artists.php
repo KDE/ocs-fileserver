@@ -23,7 +23,6 @@
 
 class table_media_artists extends BaseModel
 {
-
     public function __construct(&$db)
     {
         parent::__construct($db, $db->getTableConfig());
@@ -44,10 +43,10 @@ class table_media_artists extends BaseModel
             'WHERE client_id = :client_id'
             . ' AND name = :name'
             . ' LIMIT 1',
-            array(
+            [
                 ':client_id' => $clientId,
                 ':name' => $name
-            )
+            ]
         );
 
         if ($artist) {
@@ -55,5 +54,4 @@ class table_media_artists extends BaseModel
         }
         return null;
     }
-
 }

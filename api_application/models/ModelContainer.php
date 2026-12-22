@@ -36,7 +36,6 @@ require_once 'models/table_media_played.php';
 
 class ModelContainer
 {
-
     public $profiles = null;
     public $collections = null;
     public $collections_downloaded = null;
@@ -50,9 +49,9 @@ class ModelContainer
     public $media_albums = null;
     public $media_played = null;
     protected $_db = null;
-    protected $_config = array('createTables' => true);
+    protected $_config = ['createTables' => true];
 
-    public function __construct(Flooer_Db &$db, array $config = null)
+    public function __construct(Flooer_Db &$db, ?array $config = null)
     {
         $this->_db =& $db;
         if ($config) {
@@ -96,8 +95,8 @@ class ModelContainer
                 break;
         }
 
-        if (!isset($this->_db->profiles)) {
-            $this->_db->profiles = array('id'          => $idDifinition,
+        if (! isset($this->_db->profiles)) {
+            $this->_db->profiles = ['id'          => $idDifinition,
                                          'active'      => 'INTEGER(1) NOT NULL DEFAULT 1',
                                          'client_id'   => 'INTEGER NOT NULL',
                                          'owner_id'    => 'VARCHAR(255) NOT NULL',
@@ -105,11 +104,11 @@ class ModelContainer
                                          'email'       => 'VARCHAR(255)',
                                          'homepage'    => 'VARCHAR(255)',
                                          'image'       => 'VARCHAR(255)',
-                                         'description' => 'TEXT');
+                                         'description' => 'TEXT'];
         }
 
-        if (!isset($this->_db->collections)) {
-            $this->_db->collections = array('id'                   => $idDifinition,
+        if (! isset($this->_db->collections)) {
+            $this->_db->collections = ['id'                   => $idDifinition,
                                             'active'               => 'INTEGER(1) NOT NULL DEFAULT 1',
                                             'client_id'            => 'INTEGER NOT NULL',
                                             'owner_id'             => 'VARCHAR(255) NOT NULL',
@@ -129,22 +128,22 @@ class ModelContainer
                                             'created_timestamp'    => $timestampDifinition,
                                             'created_ip'           => 'VARCHAR(39)',
                                             'updated_timestamp'    => $timestampDifinition,
-                                            'updated_ip'           => 'VARCHAR(39)');
+                                            'updated_ip'           => 'VARCHAR(39)'];
         }
 
-        if (!isset($this->_db->collections_downloaded)) {
-            $this->_db->collections_downloaded = array('id'                   => $idDifinition,
+        if (! isset($this->_db->collections_downloaded)) {
+            $this->_db->collections_downloaded = ['id'                   => $idDifinition,
                                                        'client_id'            => 'INTEGER NOT NULL',
                                                        'owner_id'             => 'VARCHAR(255) NOT NULL',
                                                        'collection_id'        => 'INTEGER NOT NULL',
                                                        'user_id'              => 'VARCHAR(255)',
                                                        'referer'              => 'VARCHAR(255)',
                                                        'downloaded_timestamp' => $timestampDifinition,
-                                                       'downloaded_ip'        => 'VARCHAR(39)');
+                                                       'downloaded_ip'        => 'VARCHAR(39)'];
         }
 
-        if (!isset($this->_db->files)) {
-            $this->_db->files = array('id'                   => $idDifinition,
+        if (! isset($this->_db->files)) {
+            $this->_db->files = ['id'                   => $idDifinition,
                                       'origin_id'            => 'INTEGER NOT NULL',
                                       'active'               => 'INTEGER(1) NOT NULL DEFAULT 1',
                                       'client_id'            => 'INTEGER NOT NULL',
@@ -168,11 +167,11 @@ class ModelContainer
                                       'created_timestamp'    => $timestampDifinition,
                                       'created_ip'           => 'VARCHAR(39)',
                                       'updated_timestamp'    => $timestampDifinition,
-                                      'updated_ip'           => 'VARCHAR(39)');
+                                      'updated_ip'           => 'VARCHAR(39)'];
         }
 
-        if (!isset($this->_db->files_downloaded)) {
-            $this->_db->files_downloaded = array('id'                   => $idDifinition,
+        if (! isset($this->_db->files_downloaded)) {
+            $this->_db->files_downloaded = ['id'                   => $idDifinition,
                                                  'client_id'            => 'INTEGER NOT NULL',
                                                  'owner_id'             => 'VARCHAR(255) NOT NULL',
                                                  'collection_id'        => 'INTEGER NOT NULL',
@@ -180,11 +179,11 @@ class ModelContainer
                                                  'user_id'              => 'VARCHAR(255)',
                                                  'referer'              => 'VARCHAR(255)',
                                                  'downloaded_timestamp' => $timestampDifinition,
-                                                 'downloaded_ip'        => 'VARCHAR(39)');
+                                                 'downloaded_ip'        => 'VARCHAR(39)'];
         }
 
-        if (!isset($this->_db->files_downloaded_all)) {
-            $this->_db->files_downloaded_all = array('id'                   => $idDifinition,
+        if (! isset($this->_db->files_downloaded_all)) {
+            $this->_db->files_downloaded_all = ['id'                   => $idDifinition,
                                                      'client_id'            => 'INTEGER NOT NULL',
                                                      'owner_id'             => 'VARCHAR(255) NOT NULL',
                                                      'collection_id'        => 'INTEGER NOT NULL',
@@ -199,11 +198,11 @@ class ModelContainer
                                                      'app_id'               => 'INT',
                                                      'fingerprint'          => 'VARCHAR(255)',
 
-            );
+            ];
         }
 
-        if (!isset($this->_db->files_downloaded_unique)) {
-            $this->_db->files_downloaded_unique = array('id'                   => $idDifinition,
+        if (! isset($this->_db->files_downloaded_unique)) {
+            $this->_db->files_downloaded_unique = ['id'                   => $idDifinition,
                                                         'client_id'            => 'INTEGER NOT NULL',
                                                         'owner_id'             => 'VARCHAR(255) NOT NULL',
                                                         'collection_id'        => 'INTEGER NOT NULL',
@@ -211,20 +210,20 @@ class ModelContainer
                                                         'user_id'              => 'VARCHAR(255)',
                                                         'referer'              => 'VARCHAR(255)',
                                                         'downloaded_timestamp' => $timestampDifinition,
-                                                        'downloaded_ip'        => 'VARCHAR(39)');
+                                                        'downloaded_ip'        => 'VARCHAR(39)'];
         }
 
-        if (!isset($this->_db->favorites)) {
-            $this->_db->favorites = array('id'            => $idDifinition,
+        if (! isset($this->_db->favorites)) {
+            $this->_db->favorites = ['id'            => $idDifinition,
                                           'client_id'     => 'INTEGER NOT NULL',
                                           'user_id'       => 'VARCHAR(255) NOT NULL',
                                           'owner_id'      => 'VARCHAR(255) NOT NULL',
                                           'collection_id' => 'INTEGER',
-                                          'file_id'       => 'INTEGER');
+                                          'file_id'       => 'INTEGER'];
         }
 
-        if (!isset($this->_db->media)) {
-            $this->_db->media = array('id'               => $idDifinition,
+        if (! isset($this->_db->media)) {
+            $this->_db->media = ['id'               => $idDifinition,
                                       'client_id'        => 'INTEGER NOT NULL',
                                       'owner_id'         => 'VARCHAR(255) NOT NULL',
                                       'collection_id'    => 'INTEGER NOT NULL',
@@ -240,23 +239,23 @@ class ModelContainer
                                       'playtime_string'  => 'VARCHAR(8)',
                                       'played_timestamp' => $timestampDifinition,
                                       'played_ip'        => 'VARCHAR(39)',
-                                      'played_count'     => 'INTEGER');
+                                      'played_count'     => 'INTEGER'];
         }
 
-        if (!isset($this->_db->media_artists)) {
-            $this->_db->media_artists = array('id'        => $idDifinition,
+        if (! isset($this->_db->media_artists)) {
+            $this->_db->media_artists = ['id'        => $idDifinition,
                                               'client_id' => 'INTEGER NOT NULL',
-                                              'name'      => 'VARCHAR(255) NOT NULL');
+                                              'name'      => 'VARCHAR(255) NOT NULL'];
         }
 
-        if (!isset($this->_db->media_albums)) {
-            $this->_db->media_albums = array('id'        => $idDifinition,
+        if (! isset($this->_db->media_albums)) {
+            $this->_db->media_albums = ['id'        => $idDifinition,
                                              'client_id' => 'INTEGER NOT NULL',
-                                             'name'      => 'VARCHAR(255) NOT NULL');
+                                             'name'      => 'VARCHAR(255) NOT NULL'];
         }
 
-        if (!isset($this->_db->media_played)) {
-            $this->_db->media_played = array('id'               => $idDifinition,
+        if (! isset($this->_db->media_played)) {
+            $this->_db->media_played = ['id'               => $idDifinition,
                                              'client_id'        => 'INTEGER NOT NULL',
                                              'owner_id'         => 'VARCHAR(255) NOT NULL',
                                              'collection_id'    => 'INTEGER NOT NULL',
@@ -264,7 +263,7 @@ class ModelContainer
                                              'media_id'         => 'INTEGER NOT NULL',
                                              'user_id'          => 'VARCHAR(255)',
                                              'played_timestamp' => $timestampDifinition,
-                                             'played_ip'        => 'VARCHAR(39)');
+                                             'played_ip'        => 'VARCHAR(39)'];
         }
     }
 
@@ -272,5 +271,4 @@ class ModelContainer
     {
         return $this->_db;
     }
-
 }

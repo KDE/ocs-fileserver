@@ -23,7 +23,6 @@
 
 class table_files_downloaded_unique extends BaseModel
 {
-
     public function __construct(&$db)
     {
         parent::__construct($db, $db->getTableConfig());
@@ -36,7 +35,7 @@ class table_files_downloaded_unique extends BaseModel
     {
         $value = $this->_convertArrayToObject($value);
         unset($value->id);
-        if(empty($value->referer)) {
+        if (empty($value->referer)) {
             $value->referer = $this->_getReferer();
         }
         $value->downloaded_timestamp = $this->_getTimestamp();
@@ -66,8 +65,7 @@ class table_files_downloaded_unique extends BaseModel
             . " SET owner_id = :placeholder"
             . " WHERE owner_id = :owner_id";
         $statement = $this->getDb()->prepare($sql);
-        $statement->execute(array(':placeholder' => $deletedOwnerPlaceholder, ':owner_id' => $ownerId));
+        $statement->execute([':placeholder' => $deletedOwnerPlaceholder, ':owner_id' => $ownerId]);
         $statement->closeCursor();
     }
-
 }

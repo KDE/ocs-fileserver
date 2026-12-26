@@ -1,3 +1,11 @@
+# WARNING: this file is not in use on the current servers, and these php_value lines are not the
+# upload limits that apply there. php_value only works under mod_php; the production vhosts run
+# PHP-FPM, set "AllowOverride None" and deny this file explicitly. The limits come from the FPM
+# pool - and only from the pool that owns the socket the vhost proxies /api to, which is easy to
+# get wrong when the overrides live in their own pool file with their own listen directive.
+# Ask the running pool with GET /api/index/health (client_id + secret) instead of trusting this
+# file: it reports the limits, the SAPI and the ini file of the worker that answered.
+
 LimitRequestBody 4294967296
 php_value upload_max_filesize 4000M
 php_value post_max_size 4000M

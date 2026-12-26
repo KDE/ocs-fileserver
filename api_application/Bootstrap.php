@@ -100,6 +100,72 @@ class Bootstrap extends Flooer_Application_Bootstrap
         $log->setMail($appConfig->log['mail']);
     }
 
+    /**
+     * Answers 413 when PHP has thrown the request body away.
+     *
+     * A POST body larger than post_max_size leaves $_POST and $_FILES empty; all that is left of the
+     * upload is a warning in the PHP error log. For this API that is misleading twice over: the
+     * method override travels in the form data, so Flooer_Application_Dispatch hands a replacing
+     * upload (method=put) to postUpload(), and client_id is gone as well, so isValidSignedUrl()
+     * fails - and a file that is merely too large is reported to the member as "Forbidden". Caught
+     * here, every POST endpoint answers honestly and names the limit that was hit.
+     *
+     * Needs the request, the response and the log, and Flooer_Application_Bootstrap calls the init
+     * methods in declaration order, so this method has to stay below initRequest(), initResponse()
+     * and initLog(). It deliberately runs before initDb(): answering this needs no database.
+     */
+    public function initRequestBodyLimit()
+    {
+        $request = $this->getApplication()->getResource('request');
+        if ($request->getMethod() !== 'POST' || ! empty($_POST)) {
+            return;
+        }
+
+        $contentLength = (int)($_SERVER['CONTENT_LENGTH'] ?? 0);
+        $limit = self::toBytes((string)ini_get('post_max_size'));
+        if ($contentLength <= 0 || $limit <= 0 || $contentLength <= $limit) {
+            return;
+        }
+
+        $message = 'Request body of ' . $contentLength . ' bytes exceeds the limit of ' . $limit
+            . ' bytes (post_max_size = ' . ini_get('post_max_size')
+            . ', upload_max_filesize = ' . ini_get('upload_max_filesize') . ')';
+        $this->getApplication()->getResource('log')->log(
+            __METHOD__ . ' - ' . $message . ' :: ' . (string)$request->getUri(),
+            LOG_NOTICE
+        );
+
+        $response = $this->getApplication()->getResource('response');
+        $response->setStatus(413);
+        $response->setHeader('Content-Type', 'application/json');
+        $response->setBody((string)json_encode(['status' => 'error', 'message' => $message]));
+        $response->send();
+        exit;
+    }
+
+    /**
+     * Turns a php.ini shorthand size such as "8M" into bytes. 0 means no limit.
+     */
+    private static function toBytes(string $value): int
+    {
+        $value = trim($value);
+        if ($value === '') {
+            return 0;
+        }
+
+        $number = (int)$value;
+        switch (strtolower($value[strlen($value) - 1])) {
+            case 'g':
+                return $number * 1024 * 1024 * 1024;
+            case 'm':
+                return $number * 1024 * 1024;
+            case 'k':
+                return $number * 1024;
+            default:
+                return $number;
+        }
+    }
+
     public function initDb()
     {
         try {

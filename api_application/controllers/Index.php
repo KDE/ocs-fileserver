@@ -39,11 +39,31 @@ class Index extends BaseController
     public function getHealth()
     {
         $filesystem = new FilesystemAdapter($this->appConfig);
-        if ($filesystem->isFile($this->appConfig->general['filesDir'] . '/empty')) {
-            $this->_setResponseContent('success', ['message' => "I'm alive."]);
-            return;
+        if (! $filesystem->isFile($this->appConfig->general['filesDir'] . '/empty')) {
+            $this->response->setStatus(500);
+            throw new Flooer_Exception('Internal Server Error: Resource not accessible.', LOG_NOTICE);
         }
-        $this->response->setStatus(500);
-        throw new Flooer_Exception('Internal Server Error: Resource not accessible.', LOG_NOTICE);
+
+        $data = ['message' => "I'm alive."];
+
+        // The limits the worker that answered really runs with. Neither `php-fpm -i` nor the CLI can
+        // tell: the first reports the master's ini, the second its own - and when the vhost proxies
+        // /api to a socket owned by a pool without the upload overrides, everything looks configured
+        // while the defaults apply. Only a request through the pool tells the truth, which is what
+        // this is for; `sapi` and `ini_file` say who answered. Behind the credentials, like getIndex().
+        if ($this->_isAllowedAccess()) {
+            $data['limits'] = [
+                'post_max_size'       => ini_get('post_max_size'),
+                'upload_max_filesize' => ini_get('upload_max_filesize'),
+                'max_input_time'      => ini_get('max_input_time'),
+                // public/api/index.php lowers this one at runtime, so it differs from the pool value.
+                'max_execution_time'  => ini_get('max_execution_time'),
+                'memory_limit'        => ini_get('memory_limit'),
+                'sapi'                => php_sapi_name(),
+                'ini_file'            => (string)php_ini_loaded_file(),
+            ];
+        }
+
+        $this->_setResponseContent('success', $data);
     }
 }
